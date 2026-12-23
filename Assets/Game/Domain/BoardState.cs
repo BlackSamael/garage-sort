@@ -27,6 +27,34 @@ namespace GarageSort.Domain
         /// <summary>Whether one car is currently owned by the in-transit state.</summary>
         public bool HasActiveTransfer => _activeTransfer != null;
 
+        /// <summary>Whether every remaining car is in a completed garage and no car is in transit.</summary>
+        public bool IsWon
+        {
+            get
+            {
+                if (_activeTransfer != null || _garageOrder.Count == 0)
+                {
+                    return false;
+                }
+
+                var hasCompletedGarage = false;
+                for (var i = 0; i < _garageOrder.Count; i++)
+                {
+                    var state = _garagesById[_garageOrder[i]].State;
+                    if (state == GarageState.Completed)
+                    {
+                        hasCompletedGarage = true;
+                    }
+                    else if (state != GarageState.Empty)
+                    {
+                        return false;
+                    }
+                }
+
+                return hasCompletedGarage;
+            }
+        }
+
         /// <summary>Immutable current transfer information, or null when no transfer is active.</summary>
         public TransferSnapshot ActiveTransfer => _activeTransfer == null ? null : _activeTransfer.Capture();
 

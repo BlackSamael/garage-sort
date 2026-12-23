@@ -1,0 +1,1482 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac503127a544c29b80b4d2b4aab1ce9, type: 3}
+  m_Name: Level03_TrafficControl
+  m_EditorClassIdentifier: 
+  _levelId: 3
+  _displayName: "Traffic Control"
+  _intendedDifficulty: "Advanced"
+  _teaches: "Unlock the gate by completing the red garage, then use its gated connection."
+  _colors:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  _garages:
+  - _garageId: 1
+    _capacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 1
+      _color: 0
+    - _id: 2
+      _color: 0
+    - _id: 3
+      _color: 1
+    - _id: 4
+      _color: 2
+  - _garageId: 2
+    _capacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 5
+      _color: 0
+    - _id: 6
+      _color: 1
+    - _id: 7
+      _color: 3
+    - _id: 8
+      _color: 4
+  - _garageId: 3
+    _capacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 9
+      _color: 0
+    - _id: 10
+      _color: 2
+    - _id: 11
+      _color: 3
+    - _id: 12
+      _color: 4
+  - _garageId: 4
+    _capacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 13
+      _color: 1
+    - _id: 14
+      _color: 1
+    - _id: 15
+      _color: 2
+    - _id: 16
+      _color: 3
+  - _garageId: 5
+    _capacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 17
+      _color: 4
+    - _id: 18
+      _color: 4
+    - _id: 19
+      _color: 2
+    - _id: 20
+      _color: 3
+  - _garageId: 101
+    _capacity: 4
+    _initialState: 0
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars: []
+  - _garageId: 102
+    _capacity: 4
+    _initialState: 0
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars: []
+  - _garageId: 103
+    _capacity: 4
+    _initialState: 0
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars: []
+  - _garageId: 104
+    _capacity: 4
+    _initialState: 0
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars: []
+  - _garageId: 105
+    _capacity: 4
+    _initialState: 0
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars: []
+  _roadNodes:
+  - _id: 1
+  - _id: 2
+  - _id: 3
+  - _id: 4
+  - _id: 5
+  - _id: 6
+  - _id: 7
+  - _id: 8
+  - _id: 9
+  - _id: 10
+  _roadSegments:
+  - _id: 301
+    _fromNodeId: 1
+    _toNodeId: 2
+    _isBlocked: 0
+  - _id: 302
+    _fromNodeId: 2
+    _toNodeId: 3
+    _isBlocked: 0
+  - _id: 303
+    _fromNodeId: 3
+    _toNodeId: 4
+    _isBlocked: 0
+  - _id: 304
+    _fromNodeId: 4
+    _toNodeId: 5
+    _isBlocked: 0
+  - _id: 305
+    _fromNodeId: 5
+    _toNodeId: 1
+    _isBlocked: 0
+  - _id: 306
+    _fromNodeId: 6
+    _toNodeId: 7
+    _isBlocked: 0
+  - _id: 307
+    _fromNodeId: 7
+    _toNodeId: 8
+    _isBlocked: 0
+  - _id: 308
+    _fromNodeId: 8
+    _toNodeId: 9
+    _isBlocked: 0
+  - _id: 309
+    _fromNodeId: 9
+    _toNodeId: 10
+    _isBlocked: 0
+  - _id: 310
+    _fromNodeId: 10
+    _toNodeId: 6
+    _isBlocked: 0
+  - _id: 311
+    _fromNodeId: 1
+    _toNodeId: 6
+    _isBlocked: 0
+  - _id: 312
+    _fromNodeId: 6
+    _toNodeId: 1
+    _isBlocked: 0
+  - _id: 313
+    _fromNodeId: 5
+    _toNodeId: 10
+    _isBlocked: 0
+  - _id: 314
+    _fromNodeId: 10
+    _toNodeId: 5
+    _isBlocked: 0
+  _garageConnections:
+  - _garageId: 1
+    _entryNodeIds:
+    - 1
+    _exitNodeIds:
+    - 1
+  - _garageId: 2
+    _entryNodeIds:
+    - 2
+    _exitNodeIds:
+    - 2
+  - _garageId: 3
+    _entryNodeIds:
+    - 3
+    _exitNodeIds:
+    - 3
+  - _garageId: 4
+    _entryNodeIds:
+    - 4
+    _exitNodeIds:
+    - 4
+  - _garageId: 5
+    _entryNodeIds:
+    - 5
+    _exitNodeIds:
+    - 5
+  - _garageId: 101
+    _entryNodeIds:
+    - 6
+    _exitNodeIds:
+    - 6
+  - _garageId: 102
+    _entryNodeIds:
+    - 7
+    _exitNodeIds:
+    - 7
+  - _garageId: 103
+    _entryNodeIds:
+    - 8
+    _exitNodeIds:
+    - 8
+  - _garageId: 104
+    _entryNodeIds:
+    - 9
+    _exitNodeIds:
+    - 9
+  - _garageId: 105
+    _entryNodeIds:
+    - 10
+    _exitNodeIds:
+    - 10
+  _routes:
+  - _sourceGarageId: 1
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 301
+  - _sourceGarageId: 1
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 301
+    - 302
+  - _sourceGarageId: 1
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 1
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 301
+    - 302
+    - 303
+  - _sourceGarageId: 1
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 301
+    - 302
+    - 303
+    - 304
+  - _sourceGarageId: 1
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 1
+    - 6
+    _orderedSegmentIds:
+    - 311
+  - _sourceGarageId: 1
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 1
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 311
+    - 306
+  - _sourceGarageId: 1
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 1
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 311
+    - 306
+    - 307
+  - _sourceGarageId: 1
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 311
+    - 306
+    - 307
+    - 308
+  - _sourceGarageId: 1
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+  - _sourceGarageId: 2
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 1
+    _orderedSegmentIds:
+    - 302
+    - 303
+    - 304
+    - 305
+  - _sourceGarageId: 2
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 302
+  - _sourceGarageId: 2
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 302
+    - 303
+  - _sourceGarageId: 2
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 302
+    - 303
+    - 304
+  - _sourceGarageId: 2
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    _orderedSegmentIds:
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+  - _sourceGarageId: 2
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+  - _sourceGarageId: 2
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+  - _sourceGarageId: 2
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+  - _sourceGarageId: 2
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 2
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+  - _sourceGarageId: 3
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    - 1
+    _orderedSegmentIds:
+    - 303
+    - 304
+    - 305
+  - _sourceGarageId: 3
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 303
+    - 304
+    - 305
+    - 301
+  - _sourceGarageId: 3
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 303
+  - _sourceGarageId: 3
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 303
+    - 304
+  - _sourceGarageId: 3
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    _orderedSegmentIds:
+    - 303
+    - 304
+    - 305
+    - 311
+  - _sourceGarageId: 3
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+  - _sourceGarageId: 3
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+  - _sourceGarageId: 3
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+  - _sourceGarageId: 3
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 3
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+  - _sourceGarageId: 4
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    _orderedSegmentIds:
+    - 304
+    - 305
+  - _sourceGarageId: 4
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 304
+    - 305
+    - 301
+  - _sourceGarageId: 4
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 304
+    - 305
+    - 301
+    - 302
+  - _sourceGarageId: 4
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 304
+  - _sourceGarageId: 4
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    - 6
+    _orderedSegmentIds:
+    - 304
+    - 305
+    - 311
+  - _sourceGarageId: 4
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 304
+    - 305
+    - 311
+    - 306
+  - _sourceGarageId: 4
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+  - _sourceGarageId: 4
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+  - _sourceGarageId: 4
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 4
+    - 5
+    - 1
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+  - _sourceGarageId: 5
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    - 1
+    _orderedSegmentIds:
+    - 313
+    - 310
+    - 312
+  - _sourceGarageId: 5
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 313
+    - 310
+    - 312
+    - 301
+  - _sourceGarageId: 5
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 313
+    - 310
+    - 312
+    - 301
+    - 302
+  - _sourceGarageId: 5
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 313
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+  - _sourceGarageId: 5
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    _orderedSegmentIds:
+    - 313
+    - 310
+  - _sourceGarageId: 5
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 313
+    - 310
+    - 306
+  - _sourceGarageId: 5
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 313
+    - 310
+    - 306
+    - 307
+  - _sourceGarageId: 5
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 5
+    - 10
+    - 6
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 313
+    - 310
+    - 306
+    - 307
+    - 308
+  - _sourceGarageId: 5
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 5
+    - 10
+    _orderedSegmentIds:
+    - 313
+  - _sourceGarageId: 101
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 6
+    - 1
+    _orderedSegmentIds:
+    - 312
+  - _sourceGarageId: 101
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 6
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 312
+    - 301
+  - _sourceGarageId: 101
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 6
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 312
+    - 301
+    - 302
+  - _sourceGarageId: 101
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 312
+    - 301
+    - 302
+    - 303
+  - _sourceGarageId: 101
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+  - _sourceGarageId: 101
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 306
+  - _sourceGarageId: 101
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 306
+    - 307
+  - _sourceGarageId: 101
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 6
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 306
+    - 307
+    - 308
+  - _sourceGarageId: 101
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 306
+    - 307
+    - 308
+    - 309
+  - _sourceGarageId: 102
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    _orderedSegmentIds:
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+  - _sourceGarageId: 102
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+  - _sourceGarageId: 102
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+  - _sourceGarageId: 102
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+  - _sourceGarageId: 102
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+  - _sourceGarageId: 102
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    - 10
+    - 6
+    _orderedSegmentIds:
+    - 307
+    - 308
+    - 309
+    - 310
+  - _sourceGarageId: 102
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 307
+  - _sourceGarageId: 102
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 307
+    - 308
+  - _sourceGarageId: 102
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 307
+    - 308
+    - 309
+  - _sourceGarageId: 103
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    _orderedSegmentIds:
+    - 308
+    - 309
+    - 310
+    - 312
+  - _sourceGarageId: 103
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+  - _sourceGarageId: 103
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+  - _sourceGarageId: 103
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+  - _sourceGarageId: 103
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+  - _sourceGarageId: 103
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    - 6
+    _orderedSegmentIds:
+    - 308
+    - 309
+    - 310
+  - _sourceGarageId: 103
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 308
+    - 309
+    - 310
+    - 306
+  - _sourceGarageId: 103
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 308
+  - _sourceGarageId: 103
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 8
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 308
+    - 309
+  - _sourceGarageId: 104
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    - 1
+    _orderedSegmentIds:
+    - 309
+    - 310
+    - 312
+  - _sourceGarageId: 104
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 309
+    - 310
+    - 312
+    - 301
+  - _sourceGarageId: 104
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+  - _sourceGarageId: 104
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+  - _sourceGarageId: 104
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+  - _sourceGarageId: 104
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    _orderedSegmentIds:
+    - 309
+    - 310
+  - _sourceGarageId: 104
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 309
+    - 310
+    - 306
+  - _sourceGarageId: 104
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 9
+    - 10
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 309
+    - 310
+    - 306
+    - 307
+  - _sourceGarageId: 104
+    _destinationGarageId: 105
+    _orderedNodeIds:
+    - 9
+    - 10
+    _orderedSegmentIds:
+    - 309
+  - _sourceGarageId: 105
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 1
+    _orderedSegmentIds:
+    - 310
+    - 312
+  - _sourceGarageId: 105
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 1
+    - 2
+    _orderedSegmentIds:
+    - 310
+    - 312
+    - 301
+  - _sourceGarageId: 105
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 310
+    - 312
+    - 301
+    - 302
+  - _sourceGarageId: 105
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    _orderedSegmentIds:
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+  - _sourceGarageId: 105
+    _destinationGarageId: 5
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+  - _sourceGarageId: 105
+    _destinationGarageId: 101
+    _orderedNodeIds:
+    - 10
+    - 6
+    _orderedSegmentIds:
+    - 310
+  - _sourceGarageId: 105
+    _destinationGarageId: 102
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 310
+    - 306
+  - _sourceGarageId: 105
+    _destinationGarageId: 103
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 7
+    - 8
+    _orderedSegmentIds:
+    - 310
+    - 306
+    - 307
+  - _sourceGarageId: 105
+    _destinationGarageId: 104
+    _orderedNodeIds:
+    - 10
+    - 6
+    - 7
+    - 8
+    - 9
+    _orderedSegmentIds:
+    - 310
+    - 306
+    - 307
+    - 308
+  _trafficGates:
+  - _gateId: 501
+    _segmentId: 313
+    _unlockGarageId: 101
+  _goals:
+  - _garageId: 101
+    _color: 0
+    _capacity: 4
+  - _garageId: 102
+    _color: 1
+    _capacity: 4
+  - _garageId: 103
+    _color: 2
+    _capacity: 4
+  - _garageId: 104
+    _color: 3
+    _capacity: 4
+  - _garageId: 105
+    _color: 4
+    _capacity: 4
+  _winningTransfers:
+  - _sourceGarageId: 1
+    _destinationGarageId: 101
+    _expectedCarId: 1
+  - _sourceGarageId: 1
+    _destinationGarageId: 101
+    _expectedCarId: 2
+  - _sourceGarageId: 2
+    _destinationGarageId: 101
+    _expectedCarId: 5
+  - _sourceGarageId: 3
+    _destinationGarageId: 101
+    _expectedCarId: 9
+  - _sourceGarageId: 5
+    _destinationGarageId: 105
+    _expectedCarId: 17
+  - _sourceGarageId: 5
+    _destinationGarageId: 105
+    _expectedCarId: 18
+  - _sourceGarageId: 1
+    _destinationGarageId: 102
+    _expectedCarId: 3
+  - _sourceGarageId: 1
+    _destinationGarageId: 103
+    _expectedCarId: 4
+  - _sourceGarageId: 2
+    _destinationGarageId: 102
+    _expectedCarId: 6
+  - _sourceGarageId: 2
+    _destinationGarageId: 104
+    _expectedCarId: 7
+  - _sourceGarageId: 2
+    _destinationGarageId: 105
+    _expectedCarId: 8
+  - _sourceGarageId: 3
+    _destinationGarageId: 103
+    _expectedCarId: 10
+  - _sourceGarageId: 3
+    _destinationGarageId: 104
+    _expectedCarId: 11
+  - _sourceGarageId: 3
+    _destinationGarageId: 105
+    _expectedCarId: 12
+  - _sourceGarageId: 4
+    _destinationGarageId: 102
+    _expectedCarId: 13
+  - _sourceGarageId: 4
+    _destinationGarageId: 102
+    _expectedCarId: 14
+  - _sourceGarageId: 4
+    _destinationGarageId: 103
+    _expectedCarId: 15
+  - _sourceGarageId: 4
+    _destinationGarageId: 104
+    _expectedCarId: 16
+  - _sourceGarageId: 5
+    _destinationGarageId: 103
+    _expectedCarId: 19
+  - _sourceGarageId: 5
+    _destinationGarageId: 104
+    _expectedCarId: 20

@@ -3,7 +3,8 @@
   "rootNamespace": "GarageSort.Domain.Tests",
   "references": [
     "GarageSort.Domain",
-    "GarageSort.Application"
+    "GarageSort.Application",
+    "GarageSort.Data"
   ],
   "includePlatforms": [
     "Editor"
