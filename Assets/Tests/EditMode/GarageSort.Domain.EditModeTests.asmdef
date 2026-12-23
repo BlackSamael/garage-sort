@@ -1,0 +1,21 @@
+{
+  "name": "GarageSort.Domain.EditModeTests",
+  "rootNamespace": "GarageSort.Domain.Tests",
+  "references": [
+    "GarageSort.Domain"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
