@@ -191,6 +191,40 @@ namespace GarageSort.Domain
             return false;
         }
 
+        /// <summary>Restores a car removed by a transfer at its exact prior queue index and state.</summary>
+        internal DomainResult RestoreTransferredCar(Car car, int queueIndex, GarageState previousState,
+            CarColor? previousAssignedColor)
+        {
+            if (car == null || !CarColorRules.IsValid(car.Color))
+            {
+                return DomainResult.Failure(DomainErrorCode.InvalidCar, "A valid transferred car is required for restoration.");
+            }
+
+            if (queueIndex < 0 || queueIndex > _cars.Count)
+            {
+                return DomainResult.Failure(DomainErrorCode.InvalidTransfer,
+                    $"Transfer source queue index {queueIndex} is invalid for garage {GarageId}.");
+            }
+
+            if (ContainsCarId(car.Id))
+            {
+                return DomainResult.Failure(DomainErrorCode.DuplicateCarId,
+                    $"Car ID {car.Id} is already present in source garage {GarageId}.");
+            }
+
+            if (previousState == GarageState.Completed || previousState == GarageState.Locked ||
+                (previousAssignedColor.HasValue && !CarColorRules.IsValid(previousAssignedColor.Value)))
+            {
+                return DomainResult.Failure(DomainErrorCode.InvalidTransfer,
+                    $"Transfer source state for garage {GarageId} cannot be restored.");
+            }
+
+            _cars.Insert(queueIndex, new Car(car.Id, car.Color));
+            State = previousState;
+            AssignedColor = previousAssignedColor;
+            return DomainResult.Success();
+        }
+
         private void CompleteIfFullAndUniform()
         {
             if (_cars.Count != Capacity || _cars.Count == 0)

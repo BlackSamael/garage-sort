@@ -17,6 +17,15 @@ namespace GarageSort.Domain
         GarageEmpty,
         GarageFull,
         GarageCompleted,
-        ColorMismatch
+        ColorMismatch,
+        InvalidRoadConfiguration,
+        InvalidRoute,
+        NoConfiguredRoute,
+        RoadBlocked,
+        TransferInProgress,
+        TransferRequired,
+        NoActiveTransfer,
+        StaleOperationId,
+        InvalidTransfer
     }
 }
