@@ -55,6 +55,43 @@ namespace GarageSort.Domain
             }
         }
 
+        /// <summary>Whether at least one source/destination pair currently passes Domain validation.</summary>
+        public bool HasLegalTransfer()
+        {
+            if (_activeTransfer != null) return false;
+            for (var sourceIndex = 0; sourceIndex < _garageOrder.Count; sourceIndex++)
+            {
+                var source = _garagesById[_garageOrder[sourceIndex]];
+                if (source.Cars.Count == 0) continue;
+                for (var destinationIndex = 0; destinationIndex < _garageOrder.Count; destinationIndex++)
+                {
+                    if (sourceIndex == destinationIndex) continue;
+                    if (CanBeginTransfer(source.GarageId, _garageOrder[destinationIndex]).IsSuccess) return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Whether unsorted cars remain and no legal transfer can be started.</summary>
+        public bool IsLost
+        {
+            get
+            {
+                if (_activeTransfer != null) return false;
+                var hasUnsortedCars = false;
+                for (var i = 0; i < _garageOrder.Count; i++)
+                {
+                    var garage = _garagesById[_garageOrder[i]];
+                    if (garage.State != GarageState.Completed && garage.Cars.Count > 0)
+                    {
+                        hasUnsortedCars = true;
+                        break;
+                    }
+                }
+                return hasUnsortedCars && !HasLegalTransfer();
+            }
+        }
+
         /// <summary>Immutable current transfer information, or null when no transfer is active.</summary>
         public TransferSnapshot ActiveTransfer => _activeTransfer == null ? null : _activeTransfer.Capture();
 
@@ -252,83 +289,22 @@ namespace GarageSort.Domain
             return garage.TryReleaseNextCar();
         }
 
+        /// <summary>Validates a transfer without changing garage or transfer state.</summary>
+        public DomainResult CanBeginTransfer(int sourceGarageId, int destinationGarageId)
+        {
+            var validation = ValidateTransferConditions(sourceGarageId, destinationGarageId,
+                out _, out _);
+            return validation;
+        }
+
         /// <summary>Validates and starts one transfer using its fixed authored route.</summary>
         public DomainResult<TransferSnapshot> BeginTransfer(int sourceGarageId, int destinationGarageId)
         {
-            if (_activeTransfer != null)
+            var validation = ValidateTransferConditions(sourceGarageId, destinationGarageId,
+                out var source, out var route);
+            if (!validation.IsSuccess)
             {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.TransferInProgress,
-                    "Only one transfer can be active at a time.");
-            }
-
-            if (!_garagesById.TryGetValue(sourceGarageId, out var source))
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.GarageNotFound,
-                    $"Source garage {sourceGarageId} was not found.");
-            }
-
-            if (!_garagesById.TryGetValue(destinationGarageId, out var destination))
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.GarageNotFound,
-                    $"Destination garage {destinationGarageId} was not found.");
-            }
-
-            if (sourceGarageId == destinationGarageId)
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.InvalidTransfer,
-                    "Source and destination garages must be different.");
-            }
-
-            if (_roadNetwork == null)
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.InvalidRoadConfiguration,
-                    "This board has no authored road network.");
-            }
-
-            if (source.State == GarageState.Completed)
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.GarageCompleted,
-                    $"Completed garage {sourceGarageId} cannot release cars.");
-            }
-
-            if (source.State == GarageState.Locked)
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.UnsupportedGarageState,
-                    $"Locked garage {sourceGarageId} is unsupported.");
-            }
-
-            var car = source.NextCarToExit;
-            if (car == null)
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.GarageEmpty,
-                    $"Source garage {sourceGarageId} is empty.");
-            }
-
-            var destinationValidation = destination.CanReceive(car);
-            if (!destinationValidation.IsSuccess)
-            {
-                return DomainResult<TransferSnapshot>.Failure(destinationValidation.Error.Code,
-                    destinationValidation.Error.Message);
-            }
-
-            var reservedCapacity = _activeTransfer != null &&
-                _activeTransfer.DestinationGarageId == destinationGarageId ? 1 : 0;
-            if (destination.Cars.Count + reservedCapacity >= destination.Capacity)
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.GarageFull,
-                    $"Destination garage {destinationGarageId} has no unreserved capacity.");
-            }
-
-            if (!_roadNetwork.TryGetRoute(sourceGarageId, destinationGarageId, out var route))
-            {
-                return DomainResult<TransferSnapshot>.Failure(DomainErrorCode.NoConfiguredRoute,
-                    $"No fixed authored route is configured from garage {sourceGarageId} to garage {destinationGarageId}.");
-            }
-
-            var routeValidation = ValidateRouteAvailability(route);
-            if (!routeValidation.IsSuccess)
-            {
-                return DomainResult<TransferSnapshot>.Failure(routeValidation.Error.Code, routeValidation.Error.Message);
+                return DomainResult<TransferSnapshot>.Failure(validation.Error.Code, validation.Error.Message);
             }
 
             var sourceState = source.State;
@@ -343,6 +319,91 @@ namespace GarageSort.Domain
             _activeTransfer = new ActiveTransferState(operationId, release.Value, sourceGarageId, 0,
                 sourceState, sourceAssignedColor, destinationGarageId, route);
             return DomainResult<TransferSnapshot>.Success(_activeTransfer.Capture());
+        }
+
+        private DomainResult ValidateTransferConditions(int sourceGarageId, int destinationGarageId,
+            out Garage source, out FixedRoute route)
+        {
+            source = null;
+            route = null;
+
+            if (_activeTransfer != null)
+            {
+                return DomainResult.Failure(DomainErrorCode.TransferInProgress,
+                    "Only one transfer can be active at a time.");
+            }
+
+            if (!_garagesById.TryGetValue(sourceGarageId, out source))
+            {
+                return DomainResult.Failure(DomainErrorCode.GarageNotFound,
+                    $"Source garage {sourceGarageId} was not found.");
+            }
+
+            if (!_garagesById.TryGetValue(destinationGarageId, out var destination))
+            {
+                return DomainResult.Failure(DomainErrorCode.GarageNotFound,
+                    $"Destination garage {destinationGarageId} was not found.");
+            }
+
+            if (sourceGarageId == destinationGarageId)
+            {
+                return DomainResult.Failure(DomainErrorCode.InvalidTransfer,
+                    "Source and destination garages must be different.");
+            }
+
+            if (_roadNetwork == null)
+            {
+                return DomainResult.Failure(DomainErrorCode.InvalidRoadConfiguration,
+                    "This board has no authored road network.");
+            }
+
+            if (source.State == GarageState.Completed)
+            {
+                return DomainResult.Failure(DomainErrorCode.GarageCompleted,
+                    $"Completed garage {sourceGarageId} cannot release cars.");
+            }
+
+            if (source.State == GarageState.Locked)
+            {
+                return DomainResult.Failure(DomainErrorCode.UnsupportedGarageState,
+                    $"Locked garage {sourceGarageId} is unsupported.");
+            }
+
+            var car = source.NextCarToExit;
+            if (car == null)
+            {
+                return DomainResult.Failure(DomainErrorCode.GarageEmpty,
+                    $"Source garage {sourceGarageId} is empty.");
+            }
+
+            var destinationValidation = destination.CanReceive(car);
+            if (!destinationValidation.IsSuccess)
+            {
+                return DomainResult.Failure(destinationValidation.Error.Code,
+                    destinationValidation.Error.Message);
+            }
+
+            var reservedCapacity = _activeTransfer != null &&
+                _activeTransfer.DestinationGarageId == destinationGarageId ? 1 : 0;
+            if (destination.Cars.Count + reservedCapacity >= destination.Capacity)
+            {
+                return DomainResult.Failure(DomainErrorCode.GarageFull,
+                    $"Destination garage {destinationGarageId} has no unreserved capacity.");
+            }
+
+            if (!_roadNetwork.TryGetRoute(sourceGarageId, destinationGarageId, out route))
+            {
+                return DomainResult.Failure(DomainErrorCode.NoConfiguredRoute,
+                    $"No fixed authored route is configured from garage {sourceGarageId} to garage {destinationGarageId}.");
+            }
+
+            var routeValidation = ValidateRouteAvailability(route);
+            if (!routeValidation.IsSuccess)
+            {
+                return routeValidation;
+            }
+
+            return DomainResult.Success();
         }
 
         /// <summary>Commits the in-transit car at the destination's far end.</summary>

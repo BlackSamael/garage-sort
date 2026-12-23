@@ -18,6 +18,10 @@ namespace GarageSort.Application
         /// <summary>Information needed to start a presentation animation, or null when idle.</summary>
         public TransferSnapshot ActiveTransfer => _board.ActiveTransfer;
 
+        /// <summary>Checks transfer legality without starting a transfer or mutating Domain state.</summary>
+        public DomainResult CanBeginTransfer(int sourceGarageId, int destinationGarageId) =>
+            _board.CanBeginTransfer(sourceGarageId, destinationGarageId);
+
         public DomainResult<TransferSnapshot> BeginTransfer(int sourceGarageId, int destinationGarageId) =>
             _board.BeginTransfer(sourceGarageId, destinationGarageId);
 

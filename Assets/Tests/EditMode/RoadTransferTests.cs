@@ -120,6 +120,49 @@ namespace GarageSort.Domain.Tests
         }
 
         [Test]
+        public void CanBeginTransferPreviewsLegalityWithoutChangingBoardState()
+        {
+            var board = StandardBoard();
+            var before = board.GetGarages();
+            var coordinator = new TransferCoordinator(board);
+
+            var preview = coordinator.CanBeginTransfer(1, 2);
+
+            Assert.That(preview.IsSuccess, Is.True, preview.IsSuccess ? string.Empty : preview.Error.Message);
+            AssertGaragesEqual(before, coordinator.Board.GetGarages());
+            Assert.That(coordinator.Board.HasActiveTransfer, Is.False);
+            Assert.That(coordinator.Board.GetReservedCapacity(2).Value, Is.Zero);
+        }
+
+        [Test]
+        public void BoardOutcomeReportsLoseOnlyWhenUnsortedCarsHaveNoLegalTransfer()
+        {
+            var graph = RoadGraph.Create(
+                new[] { new RoadNode(1), new RoadNode(2) },
+                new[] { new RoadSegment(11, 1, 2) }).Value;
+            var network = RoadNetwork.Create(graph,
+                new[] { new GarageRoadConnection(1, 1, 1), new GarageRoadConnection(2, 2, 2) },
+                new[] { new FixedRoute(1, 2, new[] { 1, 2 }, new[] { 11 }) },
+                new TrafficGateConfiguration[0]).Value;
+            var board = CreateBoardWithNetwork(new[]
+            {
+                Config(1, 2, GarageState.MixedSource, null, new Car(1, CarColor.Red)),
+                Config(2, 1, GarageState.Completed, CarColor.Blue, new Car(2, CarColor.Blue))
+            }, network);
+
+            Assert.That(board.HasLegalTransfer(), Is.False);
+            Assert.That(board.IsLost, Is.True);
+            Assert.That(board.IsWon, Is.False);
+
+            var playable = StandardBoard();
+            Assert.That(playable.HasLegalTransfer(), Is.True);
+            Assert.That(playable.IsLost, Is.False);
+            var active = playable.BeginTransfer(1, 2).Value;
+            Assert.That(playable.IsLost, Is.False);
+            Assert.That(playable.CancelTransfer(active.OperationId).IsSuccess, Is.True);
+        }
+
+        [Test]
         public void SecondTransferAndBoardMutationsAreRejectedWhileTransferIsActive()
         {
             var board = StandardBoard();

@@ -1,0 +1,22 @@
+{
+  "name": "GarageSort.PlayModeTests",
+  "rootNamespace": "GarageSort.Presentation.Tests",
+  "references": [
+    "GarageSort.Presentation",
+    "GarageSort.Application",
+    "GarageSort.Data",
+    "GarageSort.Domain"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
