@@ -6,10 +6,12 @@ namespace GarageSort.Presentation
 {
     public sealed class GarageView : MonoBehaviour
     {
-        internal const float Length = 5.2f;
-        private static readonly Vector2 Size = new Vector2(2.3f, Length);
+        internal const float Length = 6f;
+        private static readonly Vector2 Size = new Vector2(2.4f, Length);
         private SpriteRenderer _border, _body, _highlight;
         private Transform[] _slots;
+        private SpriteRenderer[] _slotMarks;
+        private SpriteRenderer _opening;
         private TextMesh _label;
         private GameObject _check, _exit;
         private GarageSortVisualTheme _theme;
@@ -19,6 +21,9 @@ namespace GarageSort.Presentation
         public int SlotCount => _slots.Length;
         public Collider2D HitTarget { get; private set; }
         public bool IsCompleted => _check.activeSelf;
+        public Color BorderColor => _border.color;
+        public Color BackgroundColor => _body.color;
+        public Vector2 ExitPoint => transform.TransformPoint(Vector2.up * (Length / 2));
 
         internal void Initialize(int garageId, int capacity, Vector2 position, Vector2 exit, VisualArt art)
         {
@@ -39,19 +44,27 @@ namespace GarageSort.Presentation
             float pitch = (Length-2*inset)/capacity;
             float height = pitch-Mathf.Min(pitch*0.25f,t.SlotSpacing);
             float width = Mathf.Min(Size.x-2*inset,height*0.85f);
-            _scale = Mathf.Min(width/0.8f,height/1.2f)*t.CarScale;
+            _scale = Mathf.Min(width/t.CarSize.x,height/t.CarSize.y)*t.CarScale;
             _slots = new Transform[capacity];
+            _slotMarks = new SpriteRenderer[capacity];
             for (int i=0; i<capacity; i++)
             {
-                var size = new Vector2(width,height);
-                var slot = art.Shape(transform,"Slot "+i,size,t.GarageBorder,10,0.17f);
-                slot.transform.localPosition = Vector2.up*(Length/2-inset-(i+0.5f)*pitch);
-                _slots[i] = slot.transform;
-                var inside = art.Shape(transform,"Space",size-Vector2.one*Mathf.Min(0.1f,width*0.2f),t.Background,11,0.13f);
-                inside.transform.localPosition = slot.transform.localPosition;
+                var slot = new GameObject("Slot " + i).transform;
+                slot.SetParent(transform, false);
+                slot.localPosition = Vector2.up * (Length / 2 - inset - (i + 0.5f) * pitch);
+                _slots[i] = slot;
+                // A single quiet parking stop replaces the nested inventory-style rectangles.
+                var mark = art.Shape(transform, "Parking stop " + i,
+                    new Vector2(width * 0.65f, 0.055f), t.GarageBorder, 11, 0.025f);
+                mark.transform.localPosition = slot.localPosition + Vector3.down * height * 0.43f;
+                _slotMarks[i] = mark;
             }
 
-            _label = art.Label(transform,Vector2.up*1.59f,0.61f,15);
+            // Cover the road-facing wall to leave a visible bay opening.
+            _opening = art.Shape(transform, "Opening", new Vector2(Size.x * 0.7f, outline * 3f),
+                t.Empty, 12, 0.02f);
+            _opening.transform.localPosition = Vector2.up * (Length / 2 - outline / 2);
+            _label = art.Label(transform,Vector2.up*1.68f,0.56f,15);
             _exit = new GameObject("Exit arrow");
             _exit.transform.SetParent(transform,false);
             _exit.transform.localPosition = Vector2.up*(Length/2+0.43f);
@@ -72,17 +85,28 @@ namespace GarageSort.Presentation
             var t = _theme;
             bool done = snapshot.State == GarageState.Completed;
             var accent = snapshot.AssignedColor.HasValue ? t.For(snapshot.AssignedColor.Value) : t.GarageBorder;
-            _border.color = done ? t.Completed : accent;
-            _body.color = done ? Color.Lerp(t.Mixed,t.Completed,0.25f) :
+            _border.color = accent;
+            _body.color = done ? Color.Lerp(t.Mixed,accent,t.CompletedTint) :
                 snapshot.State == GarageState.Empty ? t.Empty :
                 snapshot.State == GarageState.Filling ? Color.Lerp(t.Mixed,accent,t.FillingTint) : t.Mixed;
+            isSelectedSource &= !done;
+            isValidDestination &= !done;
             _highlight.enabled = isSelectedSource || isValidDestination;
+            if (isSelectedSource) _body.color = Color.Lerp(_body.color, t.Selected, 0.07f);
+            _opening.color = _body.color;
+            _opening.enabled = !done;
             _highlight.color = isSelectedSource ? t.Selected : t.Valid;
             _check.SetActive(done);
             _exit.SetActive(!done && snapshot.Cars.Count > 0);
             _label.color = isSelectedSource ? t.Selected : isValidDestination ? t.Valid : t.PrimaryText;
             _label.text = (isSelectedSource ? "SEND  " : isValidDestination ? "IN  " : "") +
-                GarageId + "   " + snapshot.Cars.Count + "/" + snapshot.Capacity + (reservedCapacity > 0 ? "  +1" : "");
+                GarageId + (done ? "  LOCKED  " : "   ") + snapshot.Cars.Count + "/" + snapshot.Capacity + (reservedCapacity > 0 ? "  +1" : "");
+            for (int i = 0; i < _slotMarks.Length; i++)
+            {
+                var color = t.GarageBorder;
+                color.a = i < snapshot.Cars.Count ? t.OccupiedSlotOpacity : t.EmptySlotOpacity;
+                _slotMarks[i].color = color;
+            }
             for (int i=0; i<snapshot.Cars.Count; i++)
             {
                 var view = getCarView(snapshot.Cars[i]);

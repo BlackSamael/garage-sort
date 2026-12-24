@@ -3,38 +3,56 @@
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 71e6a2613f0f433eb65e605963305b3c, type: 3}
   m_Name: DefaultVisualTheme
+  m_EditorClassIdentifier:
   Background: {r: 0.9294118, g: 0.9490196, b: 0.9686275, a: 1}
   Road: {r: 0.3215686, g: 0.3647059, b: 0.4196078, a: 1}
   RoadBorder: {r: 0.8313725, g: 0.8627451, b: 0.8941176, a: 1}
-  Marking: {r: 0.9725490, g: 0.9803922, b: 0.9882353, a: 1}
-  RoadWidth: 1.05
-  BorderWidth: 0.14
-  MarkingWidth: 0.085
-  ArrowSize: 0.24
-  Empty: {r: 0.7960784, g: 0.8352941, b: 0.8823529, a: 1}
-  Mixed: {r: 1.0000000, g: 1.0000000, b: 1.0000000, a: 1}
-  GarageBorder: {r: 0.5803922, g: 0.6549020, b: 0.7450980, a: 1}
+  Marking: {r: 0.972549, g: 0.9803922, b: 0.9882353, a: 1}
+  RoadWidth: 1.5
+  BorderWidth: 0.12
+  MarkingWidth: 0.055
+  ArrowSize: 0.17
+  ShortBoardHeight: 19.2
+  Empty: {r: 0.88, g: 0.91, b: 0.94, a: 1}
+  Mixed: {r: 1, g: 1, b: 1, a: 1}
+  GarageBorder: {r: 0.5803922, g: 0.654902, b: 0.745098, a: 1}
   Completed: {r: 0.0862745, g: 0.4627451, b: 0.3411765, a: 1}
   FillingTint: 0.18
   CornerRadius: 0.34
   SlotSpacing: 0.09
   Padding: 0.18
-  Outline: 0.09
+  Outline: 0.07
+  CarSize: {x: 0.82, y: 1.5}
+  CompletedTint: 0.23
+  EmptySlotOpacity: 0.22
+  OccupiedSlotOpacity: 0.06
+  GateCaptionOffset: {x: -2.3, y: 0}
   Red: {r: 0.9372549, g: 0.3254902, b: 0.3137255, a: 1}
   Blue: {r: 0.2588235, g: 0.5215686, b: 0.9568627, a: 1}
   Green: {r: 0.2117647, g: 0.7254902, b: 0.4705882, a: 1}
-  Yellow: {r: 0.9607843, g: 0.7725490, b: 0.2588235, a: 1}
+  Yellow: {r: 0.9607843, g: 0.772549, b: 0.2588235, a: 1}
   Purple: {r: 0.6313725, g: 0.4156863, b: 0.9098039, a: 1}
   CarScale: 0.94
   ShadowOpacity: 0.22
-  Selected: {r: 0.1450980, g: 0.3882353, b: 0.9215686, a: 1}
-  Valid: {r: 0.0000000, g: 0.5294118, b: 0.3960784, a: 1}
-  Invalid: {r: 0.7725490, g: 0.1960784, b: 0.2705882, a: 1}
-  HighlightThickness: 0.16
-  PrimaryText: {r: 0.1490196, g: 0.2000000, b: 0.2588235, a: 1}
-  SecondaryText: {r: 0.3921569, g: 0.4549020, b: 0.5450980, a: 1}
-  Panel: {r: 1.0000000, g: 1.0000000, b: 1.0000000, a: 1}
-  Action: {r: 0.1450980, g: 0.3882353, b: 0.9215686, a: 1}
+  Selected: {r: 0.145098, g: 0.3882353, b: 0.9215686, a: 1}
+  Valid: {r: 0, g: 0.5294118, b: 0.3960784, a: 1}
+  Invalid: {r: 0.772549, g: 0.1960784, b: 0.2705882, a: 1}
+  HighlightThickness: 0.07
+  PrimaryText: {r: 0.1490196, g: 0.2, b: 0.2588235, a: 1}
+  SecondaryText: {r: 0.3921569, g: 0.454902, b: 0.545098, a: 1}
+  Panel: {r: 1, g: 1, b: 1, a: 1}
+  Action: {r: 0.145098, g: 0.3882353, b: 0.9215686, a: 1}
   ShadowOffset: {x: 0.04, y: -0.07}
+  CarBody: {fileID: 21300000, guid: efae614c2cd2aec4293bc7260e3f5de1, type: 3}
+  CarDetails: {fileID: 21300000, guid: a5acb3e6bbc69e04c83b006a1e8c37c2, type: 3}
+  CarShadow: {fileID: 21300000, guid: a034df207e790f948845a99c12afc1af, type: 3}
+  GateBase: {fileID: 21300000, guid: 2c75b596d4ed9f14fba2e03188386f7e, type: 3}
+  Barrier: {fileID: 21300000, guid: 699ab97025ada014c96a985090b1532a, type: 3}

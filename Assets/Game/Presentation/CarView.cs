@@ -12,7 +12,7 @@ namespace GarageSort.Presentation
         {
             CarId = car.Id;
             var theme = art.Theme;
-            var size = new Vector2(0.8f,1.2f);
+            var size = theme.CarSize;
             _shadow = art.Shape(transform,"Shadow",size,new Color(0,0,0,theme.ShadowOpacity),18,sprite:art.Shadow);
             _shadow.transform.localPosition = theme.ShadowOffset;
             _body = art.Shape(transform,"Body",size,theme.For(car.Color),20,sprite:art.Body);

@@ -1,0 +1,15 @@
+{
+  "name": "GarageSort.Artwork.Editor",
+  "references": [
+    "GarageSort.Presentation",
+    "GarageSort.Domain",
+    "GarageSort.Data",
+    "GarageSort.Application",
+    "UnityEditor.TestRunner",
+    "UnityEngine.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}

@@ -26,10 +26,13 @@ namespace GarageSort.Presentation
         private Camera _camera;
         private GameObject _boardRoot;
         private Transform _transferRoot;
+        private RoadNetworkView _roadSurface;
         [SerializeField] private GarageSortVisualTheme _theme;
         private VisualArt _art;
         private bool _ownsTheme;
         private float _aspect;
+        private Rect _safeArea;
+        private RectTransform _hudSafeRoot;
         public GarageSortVisualTheme Theme => _theme;
         private TransferCoordinator _coordinator;
         private LevelDefinition _currentLevel;
@@ -101,6 +104,7 @@ namespace GarageSort.Presentation
 
         private void Update()
         {
+            if (_safeArea != Screen.safeArea) ApplySafeArea();
             if (_boardRoot && !Mathf.Approximately(_aspect, _camera.aspect)) FitCameraToBoard();
             if (!string.IsNullOrEmpty(_feedback) && Time.unscaledTime >= _feedbackExpiresAt)
             {
@@ -149,7 +153,7 @@ namespace GarageSort.Presentation
             _coordinator = new TransferCoordinator(boardResult.Value);
             _nodePositions.Clear();
             var aspect = _camera.aspect > 0.01f ? _camera.aspect : 1.6f;
-            var layout = GraphLayout.Create(_currentLevel, aspect);
+            var layout = GraphLayout.Create(_currentLevel, aspect, _theme.ShortBoardHeight);
             foreach (var pair in layout) _nodePositions.Add(pair.Key, pair.Value);
 
             _boardRoot = new GameObject("Garage Sort Board");
@@ -158,8 +162,10 @@ namespace GarageSort.Presentation
             transferObject.transform.SetParent(_boardRoot.transform, false);
             _transferRoot = transferObject.transform;
 
+            _roadSurface = _boardRoot.AddComponent<RoadNetworkView>();
             BuildRoadGraph();
             BuildGarages();
+            _roadSurface.Build(_art);
             BuildTrafficGates();
             FitCameraToBoard();
             RefreshBoard();
@@ -173,6 +179,7 @@ namespace GarageSort.Presentation
                 var segmentObject = new GameObject("Road segment " + data.Id);
                 segmentObject.transform.SetParent(_boardRoot.transform, false);
                 var view = segmentObject.AddComponent<RoadSegmentView>();
+                _roadSurface.Add(_nodePositions[data.FromNodeId], _nodePositions[data.ToNodeId]);
                 view.Initialize(data.Id, _nodePositions[data.FromNodeId], _nodePositions[data.ToNodeId],
                     data.IsBlocked, _art);
                 _roadSegmentViews.Add(data.Id, view);
@@ -250,7 +257,7 @@ namespace GarageSort.Presentation
             var end = _nodePositions[nodeId];
             var lineObject = new GameObject("Garage " + garageView.GarageId + " road connection");
             lineObject.transform.SetParent(_boardRoot.transform, false);
-            RoadSegmentView.Surface(_art,lineObject.transform,start,end);
+            _roadSurface.Add(start, end);
         }
 
         private void BuildTrafficGates()
@@ -615,7 +622,10 @@ namespace GarageSort.Presentation
                 eventSystemObject.transform.SetParent(canvasObject.transform, false);
             }
 
-            var topPanel = CreatePanel(canvasObject.transform, "Top controls", _theme.Panel);
+            _hudSafeRoot = new GameObject("Safe area", typeof(RectTransform)).GetComponent<RectTransform>();
+            _hudSafeRoot.SetParent(canvasObject.transform, false);
+            ApplySafeArea();
+            var topPanel = CreatePanel(_hudSafeRoot, "Top controls", _theme.Panel);
             SetAnchors(topPanel, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f));
             topPanel.sizeDelta = new Vector2(0f, 164f);
             topPanel.anchoredPosition = Vector2.zero;
@@ -627,7 +637,7 @@ namespace GarageSort.Presentation
             CreateButton(topPanel, "Restart level", "RESTART", new Vector2(196f, -118f),
                 new Vector2(168f, 58f), RestartLevel);
 
-            var bottomPanel = CreatePanel(canvasObject.transform, "Status panel", _theme.Panel);
+            var bottomPanel = CreatePanel(_hudSafeRoot, "Status panel", _theme.Panel);
             SetAnchors(bottomPanel, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f));
             bottomPanel.sizeDelta = new Vector2(0f, 220f);
             bottomPanel.anchoredPosition = Vector2.zero;
@@ -640,6 +650,22 @@ namespace GarageSort.Presentation
             _statusText.color = _theme.PrimaryText;
             _statusText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _statusText.verticalOverflow = VerticalWrapMode.Truncate;
+        }
+
+        private void ApplySafeArea()
+        {
+            if (Screen.width <= 0 || Screen.height <= 0) return;
+            _safeArea = Screen.safeArea;
+            var normalized = new Rect(_safeArea.x / Screen.width, _safeArea.y / Screen.height,
+                _safeArea.width / Screen.width, _safeArea.height / Screen.height);
+            _camera.rect = normalized;
+            if (_hudSafeRoot)
+            {
+                _hudSafeRoot.anchorMin = normalized.min;
+                _hudSafeRoot.anchorMax = normalized.max;
+                _hudSafeRoot.offsetMin = _hudSafeRoot.offsetMax = Vector2.zero;
+            }
+            if (_boardRoot) FitCameraToBoard();
         }
 
         private static RectTransform CreatePanel(Transform parent, string objectName, Color color)
