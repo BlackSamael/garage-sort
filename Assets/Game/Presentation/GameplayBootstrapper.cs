@@ -26,10 +26,11 @@ namespace GarageSort.Presentation
         private Camera _camera;
         private GameObject _boardRoot;
         private Transform _transferRoot;
-        private Sprite _garageSprite;
-        private Sprite _carSprite;
-        private Sprite _highlightSprite;
-        private Material _lineMaterial;
+        [SerializeField] private GarageSortVisualTheme _theme;
+        private VisualArt _art;
+        private bool _ownsTheme;
+        private float _aspect;
+        public GarageSortVisualTheme Theme => _theme;
         private TransferCoordinator _coordinator;
         private LevelDefinition _currentLevel;
         private Text _statusText;
@@ -70,8 +71,10 @@ namespace GarageSort.Presentation
             }
 
             _camera.orthographic = true;
-            _camera.backgroundColor = new Color(0.055f, 0.085f, 0.12f);
-            CreateRuntimeArt();
+            _ownsTheme = !_theme;
+            if (_ownsTheme) _theme = ScriptableObject.CreateInstance<GarageSortVisualTheme>();
+            _camera.backgroundColor = _theme.Background;
+            _art = new VisualArt(_theme);
             BuildHud();
 
             if (_levels == null || _levels.Length == 0)
@@ -92,11 +95,13 @@ namespace GarageSort.Presentation
         private void OnDestroy()
         {
             AbortActiveTransfer();
-            DestroyRuntimeArt();
+            _art?.Dispose();
+            if (_ownsTheme) Destroy(_theme);
         }
 
         private void Update()
         {
+            if (_boardRoot && !Mathf.Approximately(_aspect, _camera.aspect)) FitCameraToBoard();
             if (!string.IsNullOrEmpty(_feedback) && Time.unscaledTime >= _feedbackExpiresAt)
             {
                 _feedback = null;
@@ -169,7 +174,7 @@ namespace GarageSort.Presentation
                 segmentObject.transform.SetParent(_boardRoot.transform, false);
                 var view = segmentObject.AddComponent<RoadSegmentView>();
                 view.Initialize(data.Id, _nodePositions[data.FromNodeId], _nodePositions[data.ToNodeId],
-                    data.IsBlocked, _lineMaterial);
+                    data.IsBlocked, _art);
                 _roadSegmentViews.Add(data.Id, view);
             }
 
@@ -179,23 +184,6 @@ namespace GarageSort.Presentation
                 var nodeObject = new GameObject("Road node " + node.Id);
                 nodeObject.transform.SetParent(_boardRoot.transform, false);
                 nodeObject.transform.position = _nodePositions[node.Id];
-                nodeObject.transform.localScale = new Vector3(0.24f, 0.24f, 1f);
-                var renderer = nodeObject.AddComponent<SpriteRenderer>();
-                renderer.sprite = _highlightSprite;
-                renderer.color = new Color(0.9f, 0.93f, 0.97f);
-                renderer.sortingOrder = 5;
-
-                var labelObject = new GameObject("Node ID");
-                labelObject.transform.SetParent(nodeObject.transform, false);
-                labelObject.transform.localPosition = new Vector3(0f, 0.32f, -0.1f);
-                var label = labelObject.AddComponent<TextMesh>();
-                label.text = node.Id.ToString();
-                label.fontSize = 24;
-                label.characterSize = 0.075f;
-                label.anchor = TextAnchor.MiddleCenter;
-                label.alignment = TextAlignment.Center;
-                label.color = new Color(0.93f, 0.95f, 0.98f);
-                label.GetComponent<MeshRenderer>().sortingOrder = 6;
             }
         }
 
@@ -205,31 +193,18 @@ namespace GarageSort.Presentation
             for (var i = 0; i < _currentLevel.GarageConnections.Count; i++)
                 connectionById.Add(_currentLevel.GarageConnections[i].GarageId, _currentLevel.GarageConnections[i]);
 
-            var graphCenter = Vector2.zero;
-            for (var i = 0; i < _currentLevel.RoadNodes.Count; i++)
-                graphCenter += _nodePositions[_currentLevel.RoadNodes[i].Id];
-            graphCenter /= Mathf.Max(1, _currentLevel.RoadNodes.Count);
-
             for (var i = 0; i < _currentLevel.Garages.Count; i++)
             {
                 var garageData = _currentLevel.Garages[i];
                 var connection = connectionById[garageData.GarageId];
                 var anchor = AverageConnectionNodes(connection);
-                var outward = anchor - graphCenter;
-                if (outward.sqrMagnitude < 0.001f)
-                {
-                    var angle = Mathf.PI * 2f * i / _currentLevel.Garages.Count;
-                    outward = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                }
-
-                outward.Normalize();
-                var garagePosition = anchor + outward * 3.45f;
+                var outward = anchor.x < 0 ? Vector2.left : Vector2.right;
+                var garagePosition = anchor + outward * (GarageView.Length / 2 + 1.35f);
                 var exitDirection = (anchor - garagePosition).normalized;
                 var garageObject = new GameObject("Garage " + garageData.GarageId);
                 garageObject.transform.SetParent(_boardRoot.transform, false);
                 var garageView = garageObject.AddComponent<GarageView>();
-                garageView.Initialize(garageData.GarageId, garagePosition, exitDirection,
-                    _garageSprite, _highlightSprite);
+                garageView.Initialize(garageData.GarageId, garageData.Capacity, garagePosition, exitDirection, _art);
                 _garageViews.Add(garageData.GarageId, garageView);
                 _garagesByCollider.Add(garageView.HitTarget, garageView);
 
@@ -275,17 +250,7 @@ namespace GarageSort.Presentation
             var end = _nodePositions[nodeId];
             var lineObject = new GameObject("Garage " + garageView.GarageId + " road connection");
             lineObject.transform.SetParent(_boardRoot.transform, false);
-            var line = lineObject.AddComponent<LineRenderer>();
-            line.useWorldSpace = true;
-            line.positionCount = 2;
-            line.SetPosition(0, start);
-            line.SetPosition(1, end);
-            line.startWidth = 0.055f;
-            line.endWidth = 0.055f;
-            line.startColor = new Color(0.34f, 0.43f, 0.52f);
-            line.endColor = new Color(0.34f, 0.43f, 0.52f);
-            line.material = _lineMaterial;
-            line.sortingOrder = 1;
+            RoadSegmentView.Surface(_art,lineObject.transform,start,end);
         }
 
         private void BuildTrafficGates()
@@ -302,7 +267,7 @@ namespace GarageSort.Presentation
                 gateObject.transform.SetParent(_boardRoot.transform, false);
                 var view = gateObject.AddComponent<TrafficGateView>();
                 view.Initialize(gate.GateId, _nodePositions[segment.FromNodeId],
-                    _nodePositions[segment.ToNodeId], _lineMaterial);
+                    _nodePositions[segment.ToNodeId], gate.UnlockGarageId, _art);
                 _gateViews.Add(gate.GateId, view);
             }
         }
@@ -341,6 +306,7 @@ namespace GarageSort.Presentation
             {
                 SetFeedback(validation.Error.Message);
                 UpdateVisualHighlights();
+                _statusText.color = _theme.Invalid;
                 return;
             }
 
@@ -361,6 +327,7 @@ namespace GarageSort.Presentation
             _activeOperationId = transfer.OperationId;
             _activeCarView = GetCarView(transfer.Car);
             _activeCarView.transform.SetParent(_transferRoot, true);
+            _activeCarView.SetMoving(true, _theme.CarScale);
             RefreshBoard();
             _transferRoutine = StartCoroutine(AnimateTransfer(transfer));
         }
@@ -560,7 +527,7 @@ namespace GarageSort.Presentation
             var carObject = new GameObject("Car " + car.Id);
             carObject.transform.SetParent(_transferRoot, false);
             var view = carObject.AddComponent<CarView>();
-            view.Initialize(car, _carSprite, _highlightSprite);
+            view.Initialize(car, _art);
             _carViews.Add(car.Id, view);
             return view;
         }
@@ -582,6 +549,7 @@ namespace GarageSort.Presentation
         private void UpdateHud()
         {
             if (_statusText == null) return;
+            _statusText.color = _theme.PrimaryText;
             var title = _currentLevel == null
                 ? "GARAGE SORT"
                 : "LEVEL " + (_currentLevelIndex + 1) + "  •  " + _currentLevel.DisplayName;
@@ -610,11 +578,12 @@ namespace GarageSort.Presentation
             }
             else if (_selectedSourceId.HasValue)
             {
-                status = "Source Garage " + _selectedSourceId.Value + " selected — tap a green destination.";
+                status = "Source Garage " + _selectedSourceId.Value + " selected — choose an IN destination.";
             }
             else
             {
-                status = "Tap a garage with cars. Green garages accept the next car.";
+                _statusText.color = _theme.SecondaryText;
+                status = "Choose a garage with cars.";
             }
 
             _statusText.text = title + "\n" + status;
@@ -646,29 +615,29 @@ namespace GarageSort.Presentation
                 eventSystemObject.transform.SetParent(canvasObject.transform, false);
             }
 
-            var topPanel = CreatePanel(canvasObject.transform, "Top controls", new Color(0.055f, 0.085f, 0.12f, 0.94f));
+            var topPanel = CreatePanel(canvasObject.transform, "Top controls", _theme.Panel);
             SetAnchors(topPanel, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f));
             topPanel.sizeDelta = new Vector2(0f, 164f);
             topPanel.anchoredPosition = Vector2.zero;
 
-            CreateButton(topPanel, "Previous level", "PREVIOUS", new Vector2(-260f, -118f),
+            CreateButton(topPanel, "Previous level", "PREVIOUS", new Vector2(-196f, -118f),
                 new Vector2(168f, 58f), () => ChangeLevel(-1));
-            CreateButton(topPanel, "Next level", "NEXT", new Vector2(-75f, -118f),
+            CreateButton(topPanel, "Next level", "NEXT", new Vector2(0f, -118f),
                 new Vector2(150f, 58f), () => ChangeLevel(1));
-            CreateButton(topPanel, "Restart level", "RESTART", new Vector2(110f, -118f),
+            CreateButton(topPanel, "Restart level", "RESTART", new Vector2(196f, -118f),
                 new Vector2(168f, 58f), RestartLevel);
 
-            var bottomPanel = CreatePanel(canvasObject.transform, "Status panel", new Color(0.055f, 0.085f, 0.12f, 0.94f));
+            var bottomPanel = CreatePanel(canvasObject.transform, "Status panel", _theme.Panel);
             SetAnchors(bottomPanel, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f));
             bottomPanel.sizeDelta = new Vector2(0f, 220f);
             bottomPanel.anchoredPosition = Vector2.zero;
 
-            _statusText = CreateText(bottomPanel, "Gameplay status", 22, FontStyle.Bold, TextAnchor.MiddleCenter);
+            _statusText = CreateText(bottomPanel, "Gameplay status", 30, FontStyle.Bold, TextAnchor.MiddleCenter);
             SetAnchors(_statusText.rectTransform, new Vector2(0.03f, 0.05f), new Vector2(0.97f, 0.98f),
                 new Vector2(0.5f, 0.5f));
             _statusText.rectTransform.offsetMin = new Vector2(24f, 8f);
             _statusText.rectTransform.offsetMax = new Vector2(-24f, -8f);
-            _statusText.color = new Color(0.93f, 0.96f, 0.99f);
+            _statusText.color = _theme.PrimaryText;
             _statusText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _statusText.verticalOverflow = VerticalWrapMode.Truncate;
         }
@@ -703,7 +672,7 @@ namespace GarageSort.Presentation
             rect.pivot = pivot;
         }
 
-        private static void CreateButton(Transform parent, string objectName, string label,
+        private void CreateButton(Transform parent, string objectName, string label,
             Vector2 anchoredPosition, Vector2 size, Action action)
         {
             var buttonObject = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -716,15 +685,19 @@ namespace GarageSort.Presentation
             rect.sizeDelta = size;
 
             var image = buttonObject.GetComponent<Image>();
-            image.color = new Color(0.17f, 0.36f, 0.52f, 1f);
+            image.sprite = _art.Round;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 3;
+            image.color = _theme.Action;
             var button = buttonObject.GetComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() => action());
 
-            var text = CreateText(buttonObject.transform, "Button label", 22, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var text = CreateText(buttonObject.transform, "Button label", 30, FontStyle.Bold, TextAnchor.MiddleCenter);
             SetAnchors(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f));
             text.text = label;
-            text.color = new Color(0.97f, 0.98f, 1f);
+            text.fontSize = 24;
+            text.color = Color.white;
         }
 
         private void FitCameraToBoard()
@@ -740,16 +713,17 @@ namespace GarageSort.Presentation
             foreach (var pair in _garageViews)
             {
                 var position = (Vector2)pair.Value.transform.position;
-                min = Vector2.Min(min, position - new Vector2(2.2f, 2.4f));
-                max = Vector2.Max(max, position + new Vector2(2.2f, 2.4f));
+                min = Vector2.Min(min, position - new Vector2(GarageView.Length/2, 2f));
+                max = Vector2.Max(max, position + new Vector2(GarageView.Length/2, 2f));
             }
 
-            const float margin = 1.1f;
+            const float margin = 0.55f;
+            _aspect = _camera.aspect;
             var center = (min + max) * 0.5f;
             var aspect = Mathf.Max(_camera.aspect, 0.35f);
             var verticalHalf = (max.y - min.y) * 0.5f + margin;
             var horizontalHalf = (max.x - min.x) * 0.5f + margin;
-            _camera.orthographicSize = Mathf.Max(verticalHalf, horizontalHalf / aspect);
+            _camera.orthographicSize = Mathf.Max(verticalHalf / 0.72f, horizontalHalf / aspect);
             _camera.transform.position = new Vector3(center.x, center.y, -10f);
         }
 
@@ -768,62 +742,6 @@ namespace GarageSort.Presentation
             _garagesByCollider.Clear();
             _carViews.Clear();
             _gateViews.Clear();
-        }
-
-        private void CreateRuntimeArt()
-        {
-            _garageSprite = CreateRoundedSprite(96, 128, 18, 100f);
-            _carSprite = CreateRoundedSprite(64, 104, 14, 100f);
-            _highlightSprite = CreateRoundedSprite(64, 64, 22, 100f);
-            var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
-            if (shader != null) _lineMaterial = new Material(shader);
-        }
-
-        private static Sprite CreateRoundedSprite(int width, int height, int cornerRadius, float pixelsPerUnit)
-        {
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
-            };
-            var pixels = new Color[width * height];
-            for (var y = 0; y < height; y++)
-            {
-                for (var x = 0; x < width; x++)
-                {
-                    var nearestX = Mathf.Clamp(x, cornerRadius, width - cornerRadius - 1);
-                    var nearestY = Mathf.Clamp(y, cornerRadius, height - cornerRadius - 1);
-                    var delta = new Vector2(x - nearestX, y - nearestY);
-                    pixels[y * width + x] = delta.sqrMagnitude <= cornerRadius * cornerRadius
-                        ? Color.white : new Color(1f, 1f, 1f, 0f);
-                }
-            }
-            texture.SetPixels(pixels);
-            texture.Apply(false, false);
-            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), pixelsPerUnit);
-        }
-
-        private void DestroyRuntimeArt()
-        {
-            if (_garageSprite != null)
-            {
-                var texture = _garageSprite.texture;
-                Destroy(_garageSprite);
-                if (texture != null) Destroy(texture);
-            }
-            if (_carSprite != null)
-            {
-                var texture = _carSprite.texture;
-                Destroy(_carSprite);
-                if (texture != null) Destroy(texture);
-            }
-            if (_highlightSprite != null)
-            {
-                var texture = _highlightSprite.texture;
-                Destroy(_highlightSprite);
-                if (texture != null) Destroy(texture);
-            }
-            if (_lineMaterial != null) Destroy(_lineMaterial);
         }
 
         private static bool TryGetPointerPress(out Vector2 screenPosition, out int pointerId)

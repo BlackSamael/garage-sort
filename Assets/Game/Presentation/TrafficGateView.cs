@@ -2,53 +2,37 @@ using UnityEngine;
 
 namespace GarageSort.Presentation
 {
-    /// <summary>Displays the current open/closed state of one configured Traffic Gate.</summary>
     public sealed class TrafficGateView : MonoBehaviour
     {
-        private LineRenderer _barrier;
+        private Transform _arm;
         private TextMesh _label;
-
+        private int _unlock;
         public int GateId { get; private set; }
         public bool IsOpen { get; private set; }
 
-        public void Initialize(int gateId, Vector2 from, Vector2 to, Material material)
+        internal void Initialize(int id, Vector2 from, Vector2 to, int unlock, VisualArt art)
         {
-            GateId = gateId;
-            var direction = (to - from).normalized;
-            var midpoint = Vector2.Lerp(from, to, 0.5f);
-            var perpendicular = new Vector2(-direction.y, direction.x);
-
-            _barrier = gameObject.AddComponent<LineRenderer>();
-            _barrier.useWorldSpace = true;
-            _barrier.positionCount = 2;
-            _barrier.SetPosition(0, midpoint - perpendicular * 0.36f);
-            _barrier.SetPosition(1, midpoint + perpendicular * 0.36f);
-            _barrier.startWidth = 0.22f;
-            _barrier.endWidth = 0.22f;
-            _barrier.material = material;
-            _barrier.sortingOrder = 12;
-
-            var labelObject = new GameObject("Traffic Gate label");
-            labelObject.transform.SetParent(transform, false);
-            labelObject.transform.position = midpoint + Vector2.up * 0.48f;
-            _label = labelObject.AddComponent<TextMesh>();
-            _label.fontSize = 28;
-            _label.characterSize = 0.10f;
-            _label.anchor = TextAnchor.MiddleCenter;
-            _label.alignment = TextAlignment.Center;
-            _label.GetComponent<MeshRenderer>().sortingOrder = 14;
-            SetOpen(false);
+            GateId = id;
+            _unlock = unlock;
+            transform.position = (from+to)/2;
+            transform.up = to-from;
+            float length = art.Theme.RoadWidth+0.45f;
+            var stand = art.Shape(transform,"Base",Vector2.one*0.52f,
+                art.Theme.GateBase ? Color.white : art.Theme.PrimaryText,32,0.14f,art.Base);
+            stand.transform.localPosition = Vector2.right*length/2;
+            _arm = new GameObject("Hinge").transform;
+            _arm.SetParent(transform,false);
+            _arm.localPosition = stand.transform.localPosition;
+            var arm = art.Shape(_arm,"Barrier",new Vector2(length,0.31f),Color.white,31,sprite:art.Arm);
+            arm.transform.localPosition = Vector2.left*length/2;
+            _label = art.Label(transform,new Vector2(3.3f, 0.82f),0.54f,33);
         }
 
         public void SetOpen(bool isOpen)
         {
             IsOpen = isOpen;
-            _barrier.enabled = !isOpen;
-            var color = isOpen ? new Color(0.28f, 0.88f, 0.51f) : new Color(0.96f, 0.28f, 0.23f);
-            _barrier.startColor = color;
-            _barrier.endColor = color;
-            _label.color = color;
-            _label.text = "GATE " + GateId + (isOpen ? " OPEN" : " CLOSED");
+            _arm.localRotation = Quaternion.Euler(0,0,isOpen ? -90 : 0);
+            _label.text = isOpen ? "OPEN" : "Complete " + _unlock;
         }
     }
 }

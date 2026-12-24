@@ -399,4 +399,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c338da49f32b4ef2bb2d4961f5542a8d, type: 2}
   - {fileID: 11400000, guid: 52976cc3784b4185a7a2f7ab5d772861, type: 2}
   - {fileID: 11400000, guid: 5d746703649145f4b3018b5cc7acfdcc, type: 2}
+  _theme: {fileID: 11400000, guid: 7b1294e506474eea9f45aac2e9889696, type: 2}
   _startingLevelIndex: 0
