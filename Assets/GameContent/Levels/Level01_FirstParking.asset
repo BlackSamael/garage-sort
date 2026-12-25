@@ -492,3 +492,176 @@ MonoBehaviour:
   - _garageId: 103
     _color: 2
     _capacity: 4
+  _traffic:
+    _segments:
+    - _segmentId: 101
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 102
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 103
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 104
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 105
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 106
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    _headway: 2
+    _endClearance: 1
+    _unitsPerTick: 1
+    _junctionZone: 2
+    _junctionCapacity: 1
+    _garageEntryCapacity: 4
+    _gateHoldingCapacity: 4
+  _circulation:
+  - _sourceGarageId: 1
+    _segmentIds:
+    - 101
+    - 102
+    - 103
+    - 104
+    - 105
+    - 106
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 1
+    - _nodeIndex: 1
+      _garageId: 2
+    - _nodeIndex: 2
+      _garageId: 3
+    - _nodeIndex: 3
+      _garageId: 101
+    - _nodeIndex: 4
+      _garageId: 102
+    - _nodeIndex: 5
+      _garageId: 103
+  - _sourceGarageId: 2
+    _segmentIds:
+    - 102
+    - 103
+    - 104
+    - 105
+    - 106
+    - 101
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 2
+    - _nodeIndex: 1
+      _garageId: 3
+    - _nodeIndex: 2
+      _garageId: 101
+    - _nodeIndex: 3
+      _garageId: 102
+    - _nodeIndex: 4
+      _garageId: 103
+    - _nodeIndex: 5
+      _garageId: 1
+  - _sourceGarageId: 3
+    _segmentIds:
+    - 103
+    - 104
+    - 105
+    - 106
+    - 101
+    - 102
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 3
+    - _nodeIndex: 1
+      _garageId: 101
+    - _nodeIndex: 2
+      _garageId: 102
+    - _nodeIndex: 3
+      _garageId: 103
+    - _nodeIndex: 4
+      _garageId: 1
+    - _nodeIndex: 5
+      _garageId: 2
+  - _sourceGarageId: 101
+    _segmentIds:
+    - 104
+    - 105
+    - 106
+    - 101
+    - 102
+    - 103
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 101
+    - _nodeIndex: 1
+      _garageId: 102
+    - _nodeIndex: 2
+      _garageId: 103
+    - _nodeIndex: 3
+      _garageId: 1
+    - _nodeIndex: 4
+      _garageId: 2
+    - _nodeIndex: 5
+      _garageId: 3
+  - _sourceGarageId: 102
+    _segmentIds:
+    - 105
+    - 106
+    - 101
+    - 102
+    - 103
+    - 104
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 102
+    - _nodeIndex: 1
+      _garageId: 103
+    - _nodeIndex: 2
+      _garageId: 1
+    - _nodeIndex: 3
+      _garageId: 2
+    - _nodeIndex: 4
+      _garageId: 3
+    - _nodeIndex: 5
+      _garageId: 101
+  - _sourceGarageId: 103
+    _segmentIds:
+    - 106
+    - 101
+    - 102
+    - 103
+    - 104
+    - 105
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 103
+    - _nodeIndex: 1
+      _garageId: 1
+    - _nodeIndex: 2
+      _garageId: 2
+    - _nodeIndex: 3
+      _garageId: 3
+    - _nodeIndex: 4
+      _garageId: 101
+    - _nodeIndex: 5
+      _garageId: 102
+  _winningTaps:
+  - _garageId: 1
+    _ticksAfterTap: 27
+  - _garageId: 1
+    _ticksAfterTap: 34
+  - _garageId: 2
+    _ticksAfterTap: 34
+  - _garageId: 2
+    _ticksAfterTap: 20
+  - _garageId: 3
+    _ticksAfterTap: 20
+  - _garageId: 3
+    _ticksAfterTap: 27

@@ -186,7 +186,7 @@ namespace GarageSort.Data
 
     /// <summary>Authored immutable level content converted into validated Domain runtime state.</summary>
     [CreateAssetMenu(menuName = "Garage Sort/Level Definition", fileName = "LevelDefinition")]
-    public sealed class LevelDefinition : ScriptableObject
+    public sealed partial class LevelDefinition : ScriptableObject, GarageSort.Application.IGameplayLevel
     {
         [SerializeField] private int _levelId;
         [SerializeField] private string _displayName;
@@ -343,7 +343,7 @@ namespace GarageSort.Data
             if (!goalValidation.IsSuccess)
                 return DomainResult<BoardState>.Failure(goalValidation.Error.Code, goalValidation.Error.Message);
 
-            return boardResult;
+            return BuildTrafficBoard(configurations, networkResult.Value);
         }
 
         private DomainResult ValidateMetadataAndGoals()

@@ -2,7 +2,8 @@
   "name": "GarageSort.Data",
   "rootNamespace": "GarageSort.Data",
   "references": [
-    "GarageSort.Domain"
+    "GarageSort.Domain",
+    "GarageSort.Application"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

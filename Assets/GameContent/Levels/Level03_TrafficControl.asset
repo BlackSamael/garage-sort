@@ -1429,3 +1429,502 @@ MonoBehaviour:
   - _garageId: 105
     _color: 4
     _capacity: 4
+  _traffic:
+    _segments:
+    - _segmentId: 301
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 302
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 303
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 304
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 305
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 306
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 307
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 308
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 309
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 310
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 311
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 1
+    - _segmentId: 312
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 1
+    - _segmentId: 313
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 1
+    - _segmentId: 314
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 1
+    _headway: 2
+    _endClearance: 1
+    _unitsPerTick: 1
+    _junctionZone: 2
+    _junctionCapacity: 1
+    _garageEntryCapacity: 4
+    _gateHoldingCapacity: 4
+  _circulation:
+  - _sourceGarageId: 1
+    _segmentIds:
+    - 301
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 1
+    - _nodeIndex: 1
+      _garageId: 2
+    - _nodeIndex: 2
+      _garageId: 3
+    - _nodeIndex: 3
+      _garageId: 4
+    - _nodeIndex: 4
+      _garageId: 5
+    - _nodeIndex: 5
+      _garageId: 1
+    - _nodeIndex: 6
+      _garageId: 101
+    - _nodeIndex: 7
+      _garageId: 102
+    - _nodeIndex: 8
+      _garageId: 103
+    - _nodeIndex: 9
+      _garageId: 104
+    - _nodeIndex: 10
+      _garageId: 105
+    - _nodeIndex: 11
+      _garageId: 101
+  - _sourceGarageId: 2
+    _segmentIds:
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 2
+    - _nodeIndex: 1
+      _garageId: 3
+    - _nodeIndex: 2
+      _garageId: 4
+    - _nodeIndex: 3
+      _garageId: 5
+    - _nodeIndex: 4
+      _garageId: 1
+    - _nodeIndex: 5
+      _garageId: 101
+    - _nodeIndex: 6
+      _garageId: 102
+    - _nodeIndex: 7
+      _garageId: 103
+    - _nodeIndex: 8
+      _garageId: 104
+    - _nodeIndex: 9
+      _garageId: 105
+    - _nodeIndex: 10
+      _garageId: 101
+    - _nodeIndex: 11
+      _garageId: 1
+  - _sourceGarageId: 3
+    _segmentIds:
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 3
+    - _nodeIndex: 1
+      _garageId: 4
+    - _nodeIndex: 2
+      _garageId: 5
+    - _nodeIndex: 3
+      _garageId: 1
+    - _nodeIndex: 4
+      _garageId: 101
+    - _nodeIndex: 5
+      _garageId: 102
+    - _nodeIndex: 6
+      _garageId: 103
+    - _nodeIndex: 7
+      _garageId: 104
+    - _nodeIndex: 8
+      _garageId: 105
+    - _nodeIndex: 9
+      _garageId: 101
+    - _nodeIndex: 10
+      _garageId: 1
+    - _nodeIndex: 11
+      _garageId: 2
+  - _sourceGarageId: 4
+    _segmentIds:
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 4
+    - _nodeIndex: 1
+      _garageId: 5
+    - _nodeIndex: 2
+      _garageId: 1
+    - _nodeIndex: 3
+      _garageId: 101
+    - _nodeIndex: 4
+      _garageId: 102
+    - _nodeIndex: 5
+      _garageId: 103
+    - _nodeIndex: 6
+      _garageId: 104
+    - _nodeIndex: 7
+      _garageId: 105
+    - _nodeIndex: 8
+      _garageId: 101
+    - _nodeIndex: 9
+      _garageId: 1
+    - _nodeIndex: 10
+      _garageId: 2
+    - _nodeIndex: 11
+      _garageId: 3
+  - _sourceGarageId: 5
+    _segmentIds:
+    - 313
+    - 310
+    - 306
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 5
+    - _nodeIndex: 1
+      _garageId: 105
+    - _nodeIndex: 2
+      _garageId: 101
+    - _nodeIndex: 3
+      _garageId: 102
+    - _nodeIndex: 4
+      _garageId: 103
+    - _nodeIndex: 5
+      _garageId: 104
+    - _nodeIndex: 6
+      _garageId: 105
+    - _nodeIndex: 7
+      _garageId: 101
+    - _nodeIndex: 8
+      _garageId: 1
+    - _nodeIndex: 9
+      _garageId: 2
+    - _nodeIndex: 10
+      _garageId: 3
+    - _nodeIndex: 11
+      _garageId: 4
+  - _sourceGarageId: 101
+    _segmentIds:
+    - 306
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 101
+    - _nodeIndex: 1
+      _garageId: 102
+    - _nodeIndex: 2
+      _garageId: 103
+    - _nodeIndex: 3
+      _garageId: 104
+    - _nodeIndex: 4
+      _garageId: 105
+    - _nodeIndex: 5
+      _garageId: 101
+    - _nodeIndex: 6
+      _garageId: 1
+    - _nodeIndex: 7
+      _garageId: 2
+    - _nodeIndex: 8
+      _garageId: 3
+    - _nodeIndex: 9
+      _garageId: 4
+    - _nodeIndex: 10
+      _garageId: 5
+    - _nodeIndex: 11
+      _garageId: 1
+  - _sourceGarageId: 102
+    _segmentIds:
+    - 307
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 102
+    - _nodeIndex: 1
+      _garageId: 103
+    - _nodeIndex: 2
+      _garageId: 104
+    - _nodeIndex: 3
+      _garageId: 105
+    - _nodeIndex: 4
+      _garageId: 101
+    - _nodeIndex: 5
+      _garageId: 1
+    - _nodeIndex: 6
+      _garageId: 2
+    - _nodeIndex: 7
+      _garageId: 3
+    - _nodeIndex: 8
+      _garageId: 4
+    - _nodeIndex: 9
+      _garageId: 5
+    - _nodeIndex: 10
+      _garageId: 1
+    - _nodeIndex: 11
+      _garageId: 101
+  - _sourceGarageId: 103
+    _segmentIds:
+    - 308
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 103
+    - _nodeIndex: 1
+      _garageId: 104
+    - _nodeIndex: 2
+      _garageId: 105
+    - _nodeIndex: 3
+      _garageId: 101
+    - _nodeIndex: 4
+      _garageId: 1
+    - _nodeIndex: 5
+      _garageId: 2
+    - _nodeIndex: 6
+      _garageId: 3
+    - _nodeIndex: 7
+      _garageId: 4
+    - _nodeIndex: 8
+      _garageId: 5
+    - _nodeIndex: 9
+      _garageId: 1
+    - _nodeIndex: 10
+      _garageId: 101
+    - _nodeIndex: 11
+      _garageId: 102
+  - _sourceGarageId: 104
+    _segmentIds:
+    - 309
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 104
+    - _nodeIndex: 1
+      _garageId: 105
+    - _nodeIndex: 2
+      _garageId: 101
+    - _nodeIndex: 3
+      _garageId: 1
+    - _nodeIndex: 4
+      _garageId: 2
+    - _nodeIndex: 5
+      _garageId: 3
+    - _nodeIndex: 6
+      _garageId: 4
+    - _nodeIndex: 7
+      _garageId: 5
+    - _nodeIndex: 8
+      _garageId: 1
+    - _nodeIndex: 9
+      _garageId: 101
+    - _nodeIndex: 10
+      _garageId: 102
+    - _nodeIndex: 11
+      _garageId: 103
+  - _sourceGarageId: 105
+    _segmentIds:
+    - 310
+    - 312
+    - 301
+    - 302
+    - 303
+    - 304
+    - 305
+    - 311
+    - 306
+    - 307
+    - 308
+    - 309
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 105
+    - _nodeIndex: 1
+      _garageId: 101
+    - _nodeIndex: 2
+      _garageId: 1
+    - _nodeIndex: 3
+      _garageId: 2
+    - _nodeIndex: 4
+      _garageId: 3
+    - _nodeIndex: 5
+      _garageId: 4
+    - _nodeIndex: 6
+      _garageId: 5
+    - _nodeIndex: 7
+      _garageId: 1
+    - _nodeIndex: 8
+      _garageId: 101
+    - _nodeIndex: 9
+      _garageId: 102
+    - _nodeIndex: 10
+      _garageId: 103
+    - _nodeIndex: 11
+      _garageId: 104
+  _winningTaps:
+  - _garageId: 1
+    _ticksAfterTap: 48
+  - _garageId: 3
+    _ticksAfterTap: 31
+  - _garageId: 1
+    _ticksAfterTap: 52
+  - _garageId: 2
+    _ticksAfterTap: 38
+  - _garageId: 4
+    _ticksAfterTap: 34
+  - _garageId: 2
+    _ticksAfterTap: 45
+  - _garageId: 5
+    _ticksAfterTap: 13
+  - _garageId: 5
+    _ticksAfterTap: 31
+  - _garageId: 2
+    _ticksAfterTap: 24
+  - _garageId: 5
+    _ticksAfterTap: 41
+  - _garageId: 4
+    _ticksAfterTap: 10
+  - _garageId: 2
+    _ticksAfterTap: 66
+  - _garageId: 4
+    _ticksAfterTap: 45
+  - _garageId: 3
+    _ticksAfterTap: 10
+  - _garageId: 3
+    _ticksAfterTap: 52
+  - _garageId: 3
+    _ticksAfterTap: 59
+  - _garageId: 1
+    _ticksAfterTap: 10
+  - _garageId: 2
+    _ticksAfterTap: 10
+  - _garageId: 3
+    _ticksAfterTap: 10
+  - _garageId: 4
+    _ticksAfterTap: 13
+  - _garageId: 5
+    _ticksAfterTap: 37
