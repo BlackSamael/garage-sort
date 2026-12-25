@@ -79,8 +79,7 @@ namespace GarageSort.Presentation
             art.Stroke(_check.transform,new Vector2(-0.06f,-0.16f),new Vector2(0.24f,0.18f),0.11f,Color.white,14);
         }
 
-        public void Refresh(GarageSnapshot snapshot, Func<Car,CarView> getCarView,
-            bool isSelectedSource, bool isValidDestination, int reservedCapacity)
+        public void Refresh(GarageSnapshot snapshot, Func<Car,CarView> getCarView)
         {
             var t = _theme;
             bool done = snapshot.State == GarageState.Completed;
@@ -89,18 +88,13 @@ namespace GarageSort.Presentation
             _body.color = done ? Color.Lerp(t.Mixed,accent,t.CompletedTint) :
                 snapshot.State == GarageState.Empty ? t.Empty :
                 snapshot.State == GarageState.Filling ? Color.Lerp(t.Mixed,accent,t.FillingTint) : t.Mixed;
-            isSelectedSource &= !done;
-            isValidDestination &= !done;
-            _highlight.enabled = isSelectedSource || isValidDestination;
-            if (isSelectedSource) _body.color = Color.Lerp(_body.color, t.Selected, 0.07f);
+            _highlight.enabled = false;
             _opening.color = _body.color;
             _opening.enabled = !done;
-            _highlight.color = isSelectedSource ? t.Selected : t.Valid;
             _check.SetActive(done);
             _exit.SetActive(!done && snapshot.Cars.Count > 0);
-            _label.color = isSelectedSource ? t.Selected : isValidDestination ? t.Valid : t.PrimaryText;
-            _label.text = (isSelectedSource ? "SEND  " : isValidDestination ? "IN  " : "") +
-                GarageId + (done ? "  LOCKED  " : "   ") + snapshot.Cars.Count + "/" + snapshot.Capacity + (reservedCapacity > 0 ? "  +1" : "");
+            _label.color = t.PrimaryText;
+            _label.text = GarageId + (done ? "  LOCKED  " : "   ") + snapshot.Cars.Count + "/" + snapshot.Capacity;
             for (int i = 0; i < _slotMarks.Length; i++)
             {
                 var color = t.GarageBorder;
@@ -110,6 +104,7 @@ namespace GarageSort.Presentation
             for (int i=0; i<snapshot.Cars.Count; i++)
             {
                 var view = getCarView(snapshot.Cars[i]);
+                view.gameObject.SetActive(true);
                 view.transform.SetParent(transform,false);
                 view.transform.localPosition = _slots[i].localPosition;
                 view.transform.localRotation = Quaternion.identity;

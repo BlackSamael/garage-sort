@@ -8,10 +8,12 @@ namespace GarageSort.Domain
     {
         private readonly ReadOnlyCollection<Car> _cars;
 
-        internal GarageSnapshot(int garageId, int capacity, GarageState state, CarColor? assignedColor, IEnumerable<Car> cars)
+        internal GarageSnapshot(int garageId, int capacity, int releaseStagingCapacity,
+            GarageState state, CarColor? assignedColor, IEnumerable<Car> cars)
         {
             GarageId = garageId;
             Capacity = capacity;
+            ReleaseStagingCapacity = releaseStagingCapacity;
             State = state;
             AssignedColor = assignedColor;
             var copy = new List<Car>();
@@ -28,6 +30,9 @@ namespace GarageSort.Domain
 
         /// <summary>Configured capacity.</summary>
         public int Capacity { get; }
+
+        /// <summary>Configured release staging capacity for this garage.</summary>
+        public int ReleaseStagingCapacity { get; }
 
         /// <summary>Current state.</summary>
         public GarageState State { get; }

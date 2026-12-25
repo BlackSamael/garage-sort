@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using GarageSort.Application;
 using GarageSort.Data;
@@ -10,7 +9,7 @@ using UnityEngine.UI;
 
 namespace GarageSort.Presentation
 {
-    /// <summary>Loads authored levels and composes their board, input, HUD, and transfer presentation.</summary>
+    /// <summary>Loads authored levels and routes garage taps to the Domain batch-release command.</summary>
     public sealed class GameplayBootstrapper : MonoBehaviour
     {
         [SerializeField] private LevelDefinition[] _levels = Array.Empty<LevelDefinition>();
@@ -25,7 +24,6 @@ namespace GarageSort.Presentation
 
         private Camera _camera;
         private GameObject _boardRoot;
-        private Transform _transferRoot;
         private RoadNetworkView _roadSurface;
         [SerializeField] private GarageSortVisualTheme _theme;
         private VisualArt _art;
@@ -34,18 +32,14 @@ namespace GarageSort.Presentation
         private Rect _safeArea;
         private RectTransform _hudSafeRoot;
         public GarageSortVisualTheme Theme => _theme;
-        private TransferCoordinator _coordinator;
+        private GarageReleaseService _releaseService;
         private LevelDefinition _currentLevel;
         private Text _statusText;
         private int _currentLevelIndex;
-        private int? _selectedSourceId;
-        private TransferOperationId? _activeOperationId;
-        private CarView _activeCarView;
-        private Coroutine _transferRoutine;
         private string _feedback;
         private float _feedbackExpiresAt;
 
-        public TransferCoordinator Coordinator => _coordinator;
+        public GarageReleaseService ReleaseService => _releaseService;
         public LevelDefinition CurrentLevel => _currentLevel;
         public string StatusMessage => _statusText == null ? string.Empty : _statusText.text;
 
@@ -54,13 +48,13 @@ namespace GarageSort.Presentation
         {
             if (_levels == null || levelIndex < 0 || levelIndex >= _levels.Length) return false;
             LoadLevel(levelIndex);
-            return _coordinator != null;
+            return _releaseService != null;
         }
 
         /// <summary>Routes a garage selection through the same handler used by pointer input.</summary>
         public void SelectGarage(int garageId) => HandleGarageClick(garageId);
 
-        /// <summary>Restarts the current level through TransferCoordinator.</summary>
+        /// <summary>Restarts the current level through the Domain board.</summary>
         public void RestartCurrentLevel() => RestartLevel();
 
         private void Awake()
@@ -91,13 +85,11 @@ namespace GarageSort.Presentation
 
         private void OnDisable()
         {
-            AbortActiveTransfer();
             RefreshBoard();
         }
 
         private void OnDestroy()
         {
-            AbortActiveTransfer();
             _art?.Dispose();
             if (_ownsTheme) Destroy(_theme);
         }
@@ -112,7 +104,7 @@ namespace GarageSort.Presentation
                 UpdateHud();
             }
 
-            if (_coordinator == null || _activeOperationId.HasValue) return;
+            if (_releaseService == null) return;
             if (!TryGetPointerPress(out var screenPosition, out var pointerId)) return;
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId)) return;
 
@@ -127,10 +119,8 @@ namespace GarageSort.Presentation
 
         private void LoadLevel(int levelIndex)
         {
-            AbortActiveTransfer();
             DestroyBoardObjects();
-            _coordinator = null;
-            _selectedSourceId = null;
+            _releaseService = null;
             _currentLevelIndex = levelIndex;
             _currentLevel = _levels[levelIndex];
             _feedback = null;
@@ -150,7 +140,7 @@ namespace GarageSort.Presentation
                 return;
             }
 
-            _coordinator = new TransferCoordinator(boardResult.Value);
+            _releaseService = new GarageReleaseService(boardResult.Value);
             _nodePositions.Clear();
             var aspect = _camera.aspect > 0.01f ? _camera.aspect : 1.6f;
             var layout = GraphLayout.Create(_currentLevel, aspect, _theme.ShortBoardHeight);
@@ -158,9 +148,6 @@ namespace GarageSort.Presentation
 
             _boardRoot = new GameObject("Garage Sort Board");
             _boardRoot.transform.SetParent(transform, false);
-            var transferObject = new GameObject("In-transit car");
-            transferObject.transform.SetParent(_boardRoot.transform, false);
-            _transferRoot = transferObject.transform;
 
             _roadSurface = _boardRoot.AddComponent<RoadNetworkView>();
             BuildRoadGraph();
@@ -281,190 +268,23 @@ namespace GarageSort.Presentation
 
         private void HandleGarageClick(int garageId)
         {
-            if (_coordinator == null || _coordinator.Board.HasActiveTransfer) return;
-            var selected = _coordinator.Board.GetGarage(garageId);
-            if (!selected.IsSuccess) return;
-
-            if (!_selectedSourceId.HasValue)
+            if (_releaseService == null) return;
+            var result = _releaseService.ReleaseBatch(garageId);
+            if (!result.IsSuccess)
             {
-                if (selected.Value.State == GarageState.Completed || selected.Value.Cars.Count == 0)
-                {
-                    SetFeedback("Garage " + garageId + " has no available car to send.");
-                    UpdateVisualHighlights();
-                    return;
-                }
-
-                _selectedSourceId = garageId;
-                SetFeedback("Source Garage " + garageId + " selected. Tap a highlighted destination.");
-                UpdateVisualHighlights();
-                return;
-            }
-
-            if (_selectedSourceId.Value == garageId)
-            {
-                _selectedSourceId = null;
-                SetFeedback("Source selection cleared.");
-                UpdateVisualHighlights();
-                return;
-            }
-
-            var validation = _coordinator.CanBeginTransfer(_selectedSourceId.Value, garageId);
-            if (!validation.IsSuccess)
-            {
-                SetFeedback(validation.Error.Message);
-                UpdateVisualHighlights();
+                SetFeedback(result.Error.Message);
+                RefreshBoard();
                 _statusText.color = _theme.Invalid;
                 return;
             }
 
-            var begin = _coordinator.BeginTransfer(_selectedSourceId.Value, garageId);
-            if (!begin.IsSuccess)
-            {
-                SetFeedback(begin.Error.Message);
-                UpdateVisualHighlights();
-                return;
-            }
-
-            StartTransferPresentation(begin.Value);
-        }
-
-        private void StartTransferPresentation(TransferSnapshot transfer)
-        {
-            _selectedSourceId = null;
-            _activeOperationId = transfer.OperationId;
-            _activeCarView = GetCarView(transfer.Car);
-            _activeCarView.transform.SetParent(_transferRoot, true);
-            _activeCarView.SetMoving(true, _theme.CarScale);
+            SetFeedback("Released " + result.Value.Cars.Count + " car(s) from Garage " + garageId + ".");
             RefreshBoard();
-            _transferRoutine = StartCoroutine(AnimateTransfer(transfer));
         }
-
-        private IEnumerator AnimateTransfer(TransferSnapshot transfer)
-        {
-            var committed = false;
-            var operationId = transfer.OperationId;
-            try
-            {
-                if (!_garageViews.TryGetValue(transfer.SourceGarageId, out var sourceView) ||
-                    !_garageViews.TryGetValue(transfer.DestinationGarageId, out var destinationView) ||
-                    transfer.Route.OrderedNodeIds.Count < 2 ||
-                    transfer.Route.OrderedSegmentIds.Count != transfer.Route.OrderedNodeIds.Count - 1)
-                {
-                    SetFeedback("Transfer presentation could not resolve its authored route.");
-                    yield break;
-                }
-
-                var firstNodeId = transfer.Route.OrderedNodeIds[0];
-                var lastNodeId = transfer.Route.OrderedNodeIds[transfer.Route.OrderedNodeIds.Count - 1];
-                var path = new List<Vector2>(3 + transfer.Route.OrderedSegmentIds.Count * 3)
-                {
-                    sourceView.ConnectionPoint(_nodePositions[firstNodeId]),
-                    _nodePositions[firstNodeId]
-                };
-                for (var i = 0; i < transfer.Route.OrderedSegmentIds.Count; i++)
-                {
-                    if (!_roadSegmentViews.TryGetValue(transfer.Route.OrderedSegmentIds[i], out var segmentView))
-                    {
-                        SetFeedback("Transfer presentation could not resolve road segment " +
-                            transfer.Route.OrderedSegmentIds[i] + ".");
-                        yield break;
-                    }
-
-                    path.Add(segmentView.VisualStart);
-                    path.Add(segmentView.VisualEnd);
-                    path.Add(_nodePositions[transfer.Route.OrderedNodeIds[i + 1]]);
-                }
-                path.Add(destinationView.ConnectionPoint(_nodePositions[lastNodeId]));
-
-                var carTransform = _activeCarView.transform;
-                for (var pathIndex = 0; pathIndex < path.Count; pathIndex++)
-                {
-                    var start = (Vector2)carTransform.position;
-                    var end = path[pathIndex];
-                    var delta = end - start;
-                    var distance = delta.magnitude;
-                    if (distance < 0.015f) continue;
-
-                    var duration = Mathf.Max(0.16f, distance / 4.4f);
-                    var elapsed = 0f;
-                    while (elapsed < duration)
-                    {
-                        if (!IsCurrentTransfer(operationId)) yield break;
-                        elapsed += Time.deltaTime;
-                        var progress = Mathf.Clamp01(elapsed / duration);
-                        var eased = progress * progress * (3f - 2f * progress);
-                        carTransform.position = Vector3.Lerp(start, end, eased);
-                        carTransform.rotation = Quaternion.Euler(0f, 0f,
-                            Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg - 90f);
-                        yield return null;
-                    }
-                    carTransform.position = end;
-                }
-
-                if (!IsCurrentTransfer(operationId)) yield break;
-                var completion = _coordinator.CompleteTransfer(operationId);
-                if (completion.IsSuccess)
-                {
-                    committed = true;
-                    SetFeedback("Car " + transfer.Car.Id + " arrived in Garage " + transfer.DestinationGarageId + ".");
-                }
-                else
-                {
-                    SetFeedback(completion.Error.Message);
-                }
-            }
-            finally
-            {
-                if (!committed && IsCurrentTransfer(operationId))
-                {
-                    var cancelled = _coordinator.CancelTransfer(operationId);
-                    if (!cancelled.IsSuccess && cancelled.Error.Code != DomainErrorCode.NoActiveTransfer)
-                        _feedback = "Transfer stopped: " + cancelled.Error.Message;
-                }
-
-                if (_activeOperationId.HasValue && _activeOperationId.Value == operationId)
-                {
-                    _activeOperationId = null;
-                    _activeCarView = null;
-                    _transferRoutine = null;
-                    RefreshBoard();
-                }
-            }
-        }
-
-        private bool IsCurrentTransfer(TransferOperationId operationId)
-        {
-            if (!_activeOperationId.HasValue || _activeOperationId.Value != operationId || _coordinator == null)
-                return false;
-            var active = _coordinator.ActiveTransfer;
-            return active != null && active.OperationId == operationId;
-        }
-
-        private void AbortActiveTransfer()
-        {
-            var operationId = _activeOperationId;
-            _activeOperationId = null;
-            _activeCarView = null;
-            if (_transferRoutine != null)
-            {
-                StopCoroutine(_transferRoutine);
-                _transferRoutine = null;
-            }
-
-            if (operationId.HasValue && _coordinator != null)
-            {
-                var cancellation = _coordinator.CancelTransfer(operationId.Value);
-                if (!cancellation.IsSuccess && cancellation.Error.Code != DomainErrorCode.NoActiveTransfer)
-                    _feedback = "Transfer stopped: " + cancellation.Error.Message;
-            }
-        }
-
         private void RestartLevel()
         {
-            if (_coordinator == null) return;
-            AbortActiveTransfer();
-            _coordinator.Restart();
-            _selectedSourceId = null;
+            if (_releaseService == null) return;
+            _releaseService.Restart();
             SetFeedback("Level restarted from its authored initial state.");
             RefreshBoard();
         }
@@ -478,61 +298,32 @@ namespace GarageSort.Presentation
 
         private void RefreshBoard()
         {
-            if (_coordinator == null || _boardRoot == null) return;
-            var garages = _coordinator.Board.GetGarages();
+            if (_releaseService == null || _boardRoot == null) return;
+            var board = _releaseService.Board;
+            var garages = board.GetGarages();
             var liveCarIds = new HashSet<int>();
             for (var garageIndex = 0; garageIndex < garages.Count; garageIndex++)
             {
                 var snapshot = garages[garageIndex];
                 for (var carIndex = 0; carIndex < snapshot.Cars.Count; carIndex++)
                     liveCarIds.Add(snapshot.Cars[carIndex].Id);
-
-                var isSelected = _selectedSourceId.HasValue && _selectedSourceId.Value == snapshot.GarageId;
-                var canReceive = _selectedSourceId.HasValue && !_coordinator.Board.HasActiveTransfer &&
-                    _selectedSourceId.Value != snapshot.GarageId &&
-                    _coordinator.CanBeginTransfer(_selectedSourceId.Value, snapshot.GarageId).IsSuccess;
-                var reservation = _coordinator.Board.GetReservedCapacity(snapshot.GarageId);
-                _garageViews[snapshot.GarageId].Refresh(snapshot, GetCarView, isSelected, canReceive,
-                    reservation.IsSuccess ? reservation.Value : 0);
+                _garageViews[snapshot.GarageId].Refresh(snapshot, GetCarView);
             }
 
-            var activeTransfer = _coordinator.ActiveTransfer;
-            if (activeTransfer != null) liveCarIds.Add(activeTransfer.Car.Id);
             RemoveStaleCarViews(liveCarIds);
-
             for (var i = 0; i < _currentLevel.TrafficGates.Count; i++)
             {
                 var gateId = _currentLevel.TrafficGates[i].GateId;
-                var gateState = _coordinator.Board.IsTrafficGateOpen(gateId);
+                var gateState = board.IsTrafficGateOpen(gateId);
                 if (gateState.IsSuccess) _gateViews[gateId].SetOpen(gateState.Value);
             }
-
             UpdateHud();
         }
-
-        private void UpdateVisualHighlights()
-        {
-            if (_coordinator == null) return;
-            var garages = _coordinator.Board.GetGarages();
-            for (var i = 0; i < garages.Count; i++)
-            {
-                var snapshot = garages[i];
-                var isSelected = _selectedSourceId.HasValue && _selectedSourceId.Value == snapshot.GarageId;
-                var canReceive = _selectedSourceId.HasValue && !_coordinator.Board.HasActiveTransfer &&
-                    _selectedSourceId.Value != snapshot.GarageId &&
-                    _coordinator.CanBeginTransfer(_selectedSourceId.Value, snapshot.GarageId).IsSuccess;
-                var reservation = _coordinator.Board.GetReservedCapacity(snapshot.GarageId);
-                _garageViews[snapshot.GarageId].Refresh(snapshot, GetCarView, isSelected, canReceive,
-                    reservation.IsSuccess ? reservation.Value : 0);
-            }
-            UpdateHud();
-        }
-
         private CarView GetCarView(Car car)
         {
             if (_carViews.TryGetValue(car.Id, out var existing)) return existing;
             var carObject = new GameObject("Car " + car.Id);
-            carObject.transform.SetParent(_transferRoot, false);
+            carObject.transform.SetParent(_boardRoot.transform, false);
             var view = carObject.AddComponent<CarView>();
             view.Initialize(car, _art);
             _carViews.Add(car.Id, view);
@@ -549,7 +340,11 @@ namespace GarageSort.Presentation
             {
                 var view = _carViews[stale[i]];
                 _carViews.Remove(stale[i]);
-                if (view != null) Destroy(view.gameObject);
+                if (view != null)
+                {
+                    view.gameObject.SetActive(false);
+                    Destroy(view.gameObject);
+                }
             }
         }
 
@@ -560,37 +355,25 @@ namespace GarageSort.Presentation
             var title = _currentLevel == null
                 ? "GARAGE SORT"
                 : "LEVEL " + (_currentLevelIndex + 1) + "  •  " + _currentLevel.DisplayName;
-            if (_coordinator == null)
+            if (_releaseService == null)
             {
                 _statusText.text = title + "\n" + (_feedback ?? "Select a level to begin.");
                 return;
             }
 
             string status;
-            if (_coordinator.Board.IsWon)
+            if (_releaseService.Board.IsWon)
             {
                 status = "LEVEL COMPLETE — every car is in a completed garage.";
-            }
-            else if (_coordinator.Board.HasActiveTransfer && _coordinator.ActiveTransfer != null)
-            {
-                status = "Car " + _coordinator.ActiveTransfer.Car.Id + " is travelling on its authored route…";
-            }
-            else if (_coordinator.Board.IsLost)
-            {
-                status = "NO LEGAL MOVES — restart this level to try again.";
             }
             else if (Time.unscaledTime < _feedbackExpiresAt && !string.IsNullOrEmpty(_feedback))
             {
                 status = _feedback;
             }
-            else if (_selectedSourceId.HasValue)
-            {
-                status = "Source Garage " + _selectedSourceId.Value + " selected — choose an IN destination.";
-            }
             else
             {
                 _statusText.color = _theme.SecondaryText;
-                status = "Choose a garage with cars.";
+                status = "Tap a garage to release its exit-side color batch.";
             }
 
             _statusText.text = title + "\n" + status;
@@ -761,7 +544,6 @@ namespace GarageSort.Presentation
                 Destroy(_boardRoot);
             }
             _boardRoot = null;
-            _transferRoot = null;
             _nodePositions.Clear();
             _roadSegmentViews.Clear();
             _garageViews.Clear();

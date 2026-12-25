@@ -20,7 +20,7 @@ namespace GarageSort.Domain.Tests
         }
 
         [Test]
-        public void FillingGarageAcceptsMatchingColor()
+        public void FillingGarageAcceptsMatchingColorAtFarEnd()
         {
             var garage = CreateGarage(10, 4, GarageState.Filling, CarColor.Red, new Car(1, CarColor.Red));
 
@@ -28,6 +28,8 @@ namespace GarageSort.Domain.Tests
 
             Assert.That(result.IsSuccess, Is.True);
             Assert.That(garage.Cars.Count, Is.EqualTo(2));
+            Assert.That(garage.Cars[0].Id, Is.EqualTo(1));
+            Assert.That(garage.Cars[1].Id, Is.EqualTo(2));
         }
 
         [Test]
@@ -44,7 +46,7 @@ namespace GarageSort.Domain.Tests
         }
 
         [Test]
-        public void FillingReceiveAppendsFarEndAndReleaseRemovesExitNearest()
+        public void FillingReceiveAppendsFarEndAndKeepsExitNearestOrder()
         {
             var garage = CreateGarage(
                 10,
@@ -59,24 +61,19 @@ namespace GarageSort.Domain.Tests
             Assert.That(garage.Cars[1].Id, Is.EqualTo(2));
             Assert.That(garage.Cars[2].Id, Is.EqualTo(3));
 
-            var released = garage.TryReleaseNextCar();
-
-            Assert.That(released.IsSuccess, Is.True);
-            Assert.That(released.Value.Id, Is.EqualTo(1));
-            Assert.That(garage.NextCarToExit.Id, Is.EqualTo(2));
+            Assert.That(garage.NextCarToExit.Id, Is.EqualTo(1));
         }
 
         [Test]
         public void ReleasingLastFillingCarReturnsGarageToEmptyAndClearsColor()
         {
-            var garage = CreateGarage(10, 3, GarageState.Filling, CarColor.Green, new Car(1, CarColor.Green));
-
-            var released = garage.TryReleaseNextCar();
-
+            var board = CreateBoard(new GarageConfiguration(10, 3, GarageState.Filling,
+                CarColor.Green, new[] { new Car(1, CarColor.Green) }, 3));
+            var released = board.ReleaseBatch(10);
             Assert.That(released.IsSuccess, Is.True);
-            Assert.That(garage.State, Is.EqualTo(GarageState.Empty));
-            Assert.That(garage.AssignedColor.HasValue, Is.False);
-            Assert.That(garage.Cars.Count, Is.Zero);
+            Assert.That(board.GetGarage(10).Value.State, Is.EqualTo(GarageState.Empty));
+            Assert.That(board.GetGarage(10).Value.AssignedColor, Is.Null);
+            Assert.That(board.GetGarage(10).Value.Cars.Count, Is.Zero);
         }
 
         [Test]
@@ -101,9 +98,7 @@ namespace GarageSort.Domain.Tests
             Assert.That(garage.Cars[3].Id, Is.EqualTo(4));
             Assert.That(garage.NextCarToExit.Id, Is.EqualTo(1));
 
-            var released = garage.TryReleaseNextCar();
-            Assert.That(released.IsSuccess, Is.True);
-            Assert.That(released.Value.Id, Is.EqualTo(1));
+            Assert.That(garage.NextCarToExit.Id, Is.EqualTo(1));
         }
 
         [Test]
@@ -137,26 +132,22 @@ namespace GarageSort.Domain.Tests
                 new Car(1, CarColor.Red),
                 new Car(2, CarColor.Blue));
 
-            Assert.That(garage.TryReleaseNextCar().Value.Id, Is.EqualTo(1));
-            Assert.That(garage.NextCarToExit.Id, Is.EqualTo(2));
-
-            var result = garage.TryReceive(new Car(3, CarColor.Blue));
-
+            var board = CreateBoard(new GarageConfiguration(10, 4, GarageState.MixedSource, null,
+                new[] { new Car(1, CarColor.Red), new Car(2, CarColor.Blue) }, 4));
+            var result = board.ReleaseBatch(10);
             Assert.That(result.IsSuccess, Is.True);
-            Assert.That(garage.Cars[0].Id, Is.EqualTo(2));
-            Assert.That(garage.Cars[1].Id, Is.EqualTo(3));
+            Assert.That(result.Value.Cars[0].Car.Id, Is.EqualTo(1));
+            Assert.That(board.GetGarage(10).Value.Cars[0].Id, Is.EqualTo(2));
         }
 
         [Test]
         public void ReleasingLastMixedSourceCarReturnsGarageToEmpty()
         {
-            var garage = CreateGarage(10, 3, GarageState.MixedSource, null, new Car(1, CarColor.Purple));
-
-            var released = garage.TryReleaseNextCar();
-
-            Assert.That(released.IsSuccess, Is.True);
-            Assert.That(garage.State, Is.EqualTo(GarageState.Empty));
-            Assert.That(garage.AssignedColor, Is.Null);
+            var board = CreateBoard(new GarageConfiguration(10, 3, GarageState.MixedSource, null,
+                new[] { new Car(1, CarColor.Purple) }, 3));
+            Assert.That(board.ReleaseBatch(10).IsSuccess, Is.True);
+            Assert.That(board.GetGarage(10).Value.State, Is.EqualTo(GarageState.Empty));
+            Assert.That(board.GetGarage(10).Value.AssignedColor, Is.Null);
         }
 
         [Test]
@@ -210,21 +201,17 @@ namespace GarageSort.Domain.Tests
             var before = garage.CaptureSnapshot();
 
             var receive = garage.TryReceive(new Car(3, CarColor.Blue));
-            var release = garage.TryReleaseNextCar();
 
             Assert.That(receive.IsSuccess, Is.False);
             Assert.That(receive.Error.Code, Is.EqualTo(DomainErrorCode.GarageCompleted));
-            Assert.That(release.IsSuccess, Is.False);
-            Assert.That(release.Error.Code, Is.EqualTo(DomainErrorCode.GarageCompleted));
             AssertSnapshotEqual(before, garage.CaptureSnapshot());
         }
 
         [Test]
-        public void EmptyGarageCannotRelease()
+        public void EmptyGarageBatchReleaseFails()
         {
-            var garage = CreateGarage(10, 2, GarageState.Empty, null);
-
-            var result = garage.TryReleaseNextCar();
+            var board = CreateBoard(new GarageConfiguration(10, 2, GarageState.Empty, null, new Car[0], 2));
+            var result = board.ReleaseBatch(10);
 
             Assert.That(result.IsSuccess, Is.False);
             Assert.That(result.Error.Code, Is.EqualTo(DomainErrorCode.GarageEmpty));
@@ -282,6 +269,13 @@ namespace GarageSort.Domain.Tests
         private static Garage CreateGarage(int id, int capacity, GarageState state, CarColor? assignedColor, params Car[] cars)
         {
             var result = Garage.Create(new GarageConfiguration(id, capacity, state, assignedColor, cars));
+            Assert.That(result.IsSuccess, Is.True, result.IsSuccess ? string.Empty : result.Error.Message);
+            return result.Value;
+        }
+
+        private static BoardState CreateBoard(params GarageConfiguration[] configurations)
+        {
+            var result = BoardState.Create(configurations);
             Assert.That(result.IsSuccess, Is.True, result.IsSuccess ? string.Empty : result.Error.Message);
             return result.Value;
         }

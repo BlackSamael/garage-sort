@@ -16,7 +16,8 @@ namespace GarageSort.Domain
             int capacity,
             GarageState initialState,
             CarColor? assignedColor,
-            IEnumerable<Car> initialCars)
+            IEnumerable<Car> initialCars,
+            int? releaseStagingCapacity = null)
         {
             if (initialCars == null)
             {
@@ -25,6 +26,7 @@ namespace GarageSort.Domain
 
             GarageId = garageId;
             Capacity = capacity;
+            ReleaseStagingCapacity = releaseStagingCapacity ?? capacity;
             InitialState = initialState;
             InitialAssignedColor = assignedColor;
             _initialCars = Array.AsReadOnly(initialCars.ToArray());
@@ -35,6 +37,9 @@ namespace GarageSort.Domain
 
         /// <summary>Configured positive capacity.</summary>
         public int Capacity { get; }
+
+        /// <summary>Per-garage capacity for released cars waiting for traffic movement.</summary>
+        public int ReleaseStagingCapacity { get; }
 
         /// <summary>Authored initial garage state.</summary>
         public GarageState InitialState { get; }
@@ -53,6 +58,12 @@ namespace GarageSort.Domain
                 return DomainResult.Failure(
                     DomainErrorCode.InvalidCapacity,
                     $"Garage {GarageId} capacity must be greater than zero.");
+            }
+
+            if (ReleaseStagingCapacity <= 0)
+            {
+                return DomainResult.Failure(DomainErrorCode.InvalidCapacity,
+                    $"Garage {GarageId} release staging capacity must be greater than zero.");
             }
 
             if (_initialCars.Count > Capacity)

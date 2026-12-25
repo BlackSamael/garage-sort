@@ -16,6 +16,7 @@ namespace GarageSort.Domain
                 copies.Add(new GarageSnapshot(
                     garage.GarageId,
                     garage.Capacity,
+                    garage.ReleaseStagingCapacity,
                     garage.State,
                     garage.AssignedColor,
                     garage.Cars));

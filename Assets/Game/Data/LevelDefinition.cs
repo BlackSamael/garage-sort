@@ -22,16 +22,19 @@ namespace GarageSort.Data
     {
         [SerializeField] private int _garageId;
         [SerializeField] private int _capacity;
+        [SerializeField] private int _releaseStagingCapacity = 4;
         [SerializeField] private GarageState _initialState;
         [SerializeField] private bool _hasAssignedColor;
         [SerializeField] private CarColor _assignedColor;
         [SerializeField] private LevelCarData[] _initialCars = Array.Empty<LevelCarData>();
 
         public LevelGarageData(int garageId, int capacity, GarageState initialState,
-            CarColor? assignedColor, IEnumerable<LevelCarData> initialCars)
+            CarColor? assignedColor, IEnumerable<LevelCarData> initialCars,
+            int releaseStagingCapacity = 4)
         {
             _garageId = garageId;
             _capacity = capacity;
+            _releaseStagingCapacity = releaseStagingCapacity;
             _initialState = initialState;
             _hasAssignedColor = assignedColor.HasValue;
             _assignedColor = assignedColor.GetValueOrDefault();
@@ -40,6 +43,7 @@ namespace GarageSort.Data
 
         public int GarageId => _garageId;
         public int Capacity => _capacity;
+        public int ReleaseStagingCapacity => _releaseStagingCapacity;
         public GarageState InitialState => _initialState;
         public CarColor? AssignedColor => _hasAssignedColor ? _assignedColor : (CarColor?)null;
         public IReadOnlyList<LevelCarData> InitialCars => ReadOnly(_initialCars);
@@ -50,7 +54,8 @@ namespace GarageSort.Data
             if (_initialCars != null)
                 for (var i = 0; i < _initialCars.Length; i++)
                     cars.Add(_initialCars[i] == null ? null : _initialCars[i].ToRuntime());
-            return new GarageConfiguration(_garageId, _capacity, _initialState, AssignedColor, cars);
+            return new GarageConfiguration(_garageId, _capacity, _initialState, AssignedColor, cars,
+                _releaseStagingCapacity);
         }
 
         private static LevelCarData[] Copy(IEnumerable<LevelCarData> values)
@@ -179,20 +184,6 @@ namespace GarageSort.Data
         public int Capacity => _capacity;
     }
 
-    [Serializable]
-    public sealed class LevelTransferStepData
-    {
-        [SerializeField] private int _sourceGarageId;
-        [SerializeField] private int _destinationGarageId;
-        [SerializeField] private int _expectedCarId;
-
-        public LevelTransferStepData(int sourceGarageId, int destinationGarageId, int expectedCarId)
-        { _sourceGarageId = sourceGarageId; _destinationGarageId = destinationGarageId; _expectedCarId = expectedCarId; }
-        public int SourceGarageId => _sourceGarageId;
-        public int DestinationGarageId => _destinationGarageId;
-        public int ExpectedCarId => _expectedCarId;
-    }
-
     /// <summary>Authored immutable level content converted into validated Domain runtime state.</summary>
     [CreateAssetMenu(menuName = "Garage Sort/Level Definition", fileName = "LevelDefinition")]
     public sealed class LevelDefinition : ScriptableObject
@@ -209,7 +200,6 @@ namespace GarageSort.Data
         [SerializeField] private LevelRouteData[] _routes = Array.Empty<LevelRouteData>();
         [SerializeField] private LevelTrafficGateData[] _trafficGates = Array.Empty<LevelTrafficGateData>();
         [SerializeField] private LevelGoalData[] _goals = Array.Empty<LevelGoalData>();
-        [SerializeField] private LevelTransferStepData[] _winningTransfers = Array.Empty<LevelTransferStepData>();
 
         public int LevelId => _levelId;
         public string DisplayName => _displayName;
@@ -232,7 +222,6 @@ namespace GarageSort.Data
         public int RoadSegmentCount => _roadSegments == null ? 0 : _roadSegments.Length;
         public int RouteCount => _routes == null ? 0 : _routes.Length;
         public int TrafficGateCount => _trafficGates == null ? 0 : _trafficGates.Length;
-        public int WinningTransferCount => _winningTransfers == null ? 0 : _winningTransfers.Length;
         public IReadOnlyList<CarColor> Colors => Array.AsReadOnly(_colors ?? Array.Empty<CarColor>());
         public IReadOnlyList<LevelGarageData> Garages => Array.AsReadOnly(_garages ?? Array.Empty<LevelGarageData>());
         public IReadOnlyList<LevelRoadNodeData> RoadNodes => Array.AsReadOnly(_roadNodes ?? Array.Empty<LevelRoadNodeData>());
@@ -241,7 +230,6 @@ namespace GarageSort.Data
         public IReadOnlyList<LevelRouteData> Routes => Array.AsReadOnly(_routes ?? Array.Empty<LevelRouteData>());
         public IReadOnlyList<LevelTrafficGateData> TrafficGates => Array.AsReadOnly(_trafficGates ?? Array.Empty<LevelTrafficGateData>());
         public IReadOnlyList<LevelGoalData> Goals => Array.AsReadOnly(_goals ?? Array.Empty<LevelGoalData>());
-        public IReadOnlyList<LevelTransferStepData> WinningTransfers => Array.AsReadOnly(_winningTransfers ?? Array.Empty<LevelTransferStepData>());
 
         /// <summary>Validates authored content and creates a fresh Domain board without mutating this asset.</summary>
         public DomainResult<BoardState> BuildRuntimeBoard()
@@ -351,7 +339,7 @@ namespace GarageSort.Data
             if (!boardResult.IsSuccess)
                 return Invalid(boardResult.Error.Code, boardResult.Error.Message);
 
-            var goalValidation = ValidateGoalsAndSolutionReferences(allCarIds, colorCounts, routeKeys);
+            var goalValidation = ValidateGoals(colorCounts);
             if (!goalValidation.IsSuccess)
                 return DomainResult<BoardState>.Failure(goalValidation.Error.Code, goalValidation.Error.Message);
 
@@ -364,7 +352,7 @@ namespace GarageSort.Data
                 return DomainResult.Failure(DomainErrorCode.InvalidConfiguration, "A level must have a positive ID and a display name.");
             if (_colors == null || _colors.Length == 0 || _garages == null || _garages.Length == 0 ||
                 _roadNodes == null || _roadNodes.Length == 0 || _roadSegments == null || _garageConnections == null ||
-                _routes == null || _trafficGates == null || _goals == null || _winningTransfers == null)
+                _routes == null || _trafficGates == null || _goals == null)
                 return DomainResult.Failure(DomainErrorCode.InvalidConfiguration, $"Level {LevelId} has a missing required data collection.");
 
             var colorSet = new HashSet<CarColor>();
@@ -378,8 +366,7 @@ namespace GarageSort.Data
             return DomainResult.Success();
         }
 
-        private DomainResult ValidateGoalsAndSolutionReferences(HashSet<int> allCarIds,
-            Dictionary<CarColor, int> colorCounts, HashSet<ulong> routeKeys)
+        private DomainResult ValidateGoals(Dictionary<CarColor, int> colorCounts)
         {
             var garageById = new Dictionary<int, LevelGarageData>();
             for (var i = 0; i < _garages.Length; i++)
@@ -411,25 +398,6 @@ namespace GarageSort.Data
 
             if (goalColors.Count != _colors.Length)
                 return DomainResult.Failure(DomainErrorCode.InvalidConfiguration, $"Level {LevelId} does not have a completion goal for every listed color.");
-
-            if (_winningTransfers.Length != allCarIds.Count)
-                return DomainResult.Failure(DomainErrorCode.InvalidConfiguration,
-                    $"Level {LevelId} winning sequence must transfer each initially authored car exactly once.");
-
-            var transferredCarIds = new HashSet<int>();
-            for (var i = 0; i < _winningTransfers.Length; i++)
-            {
-                var step = _winningTransfers[i];
-                if (step == null) return DomainResult.Failure(DomainErrorCode.InvalidConfiguration, "Winning sequence contains a null transfer step.");
-                if (!garageById.ContainsKey(step.SourceGarageId) || !garageById.ContainsKey(step.DestinationGarageId) ||
-                    step.SourceGarageId == step.DestinationGarageId)
-                    return DomainResult.Failure(DomainErrorCode.InvalidTransfer, $"Winning transfer {i} references invalid source/destination garages.");
-                if (!allCarIds.Contains(step.ExpectedCarId) || !transferredCarIds.Add(step.ExpectedCarId))
-                    return DomainResult.Failure(DomainErrorCode.InvalidTransfer, $"Winning transfer {i} references an unknown or duplicate car ID {step.ExpectedCarId}.");
-                if (!routeKeys.Contains(PairKey(step.SourceGarageId, step.DestinationGarageId)))
-                    return DomainResult.Failure(DomainErrorCode.NoConfiguredRoute,
-                        $"Winning transfer {i} has no fixed route from garage {step.SourceGarageId} to garage {step.DestinationGarageId}.");
-            }
 
             return DomainResult.Success();
         }

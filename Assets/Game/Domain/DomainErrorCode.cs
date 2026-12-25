@@ -1,6 +1,5 @@
 namespace GarageSort.Domain
 {
-    /// <summary>Stable error identifiers returned by domain validation and operations.</summary>
     public enum DomainErrorCode
     {
         None,
@@ -17,15 +16,11 @@ namespace GarageSort.Domain
         GarageEmpty,
         GarageFull,
         GarageCompleted,
+        InsufficientStagingCapacity,
         ColorMismatch,
         InvalidRoadConfiguration,
         InvalidRoute,
         NoConfiguredRoute,
-        RoadBlocked,
-        TransferInProgress,
-        TransferRequired,
-        NoActiveTransfer,
-        StaleOperationId,
-        InvalidTransfer
+        RoadBlocked
     }
 }

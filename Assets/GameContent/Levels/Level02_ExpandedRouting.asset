@@ -24,6 +24,7 @@ MonoBehaviour:
   _garages:
   - _garageId: 1
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 1
     _hasAssignedColor: 0
     _assignedColor: 0
@@ -38,6 +39,7 @@ MonoBehaviour:
       _color: 1
   - _garageId: 2
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 1
     _hasAssignedColor: 0
     _assignedColor: 0
@@ -52,6 +54,7 @@ MonoBehaviour:
       _color: 3
   - _garageId: 3
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 1
     _hasAssignedColor: 0
     _assignedColor: 0
@@ -66,6 +69,7 @@ MonoBehaviour:
       _color: 2
   - _garageId: 4
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 1
     _hasAssignedColor: 0
     _assignedColor: 0
@@ -80,24 +84,28 @@ MonoBehaviour:
       _color: 0
   - _garageId: 101
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 0
     _hasAssignedColor: 0
     _assignedColor: 0
     _initialCars: []
   - _garageId: 102
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 0
     _hasAssignedColor: 0
     _assignedColor: 0
     _initialCars: []
   - _garageId: 103
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 0
     _hasAssignedColor: 0
     _assignedColor: 0
     _initialCars: []
   - _garageId: 104
     _capacity: 4
+    _releaseStagingCapacity: 4
     _initialState: 0
     _hasAssignedColor: 0
     _assignedColor: 0
@@ -1050,52 +1058,3 @@ MonoBehaviour:
   - _garageId: 104
     _color: 3
     _capacity: 4
-  _winningTransfers:
-  - _sourceGarageId: 1
-    _destinationGarageId: 101
-    _expectedCarId: 1
-  - _sourceGarageId: 1
-    _destinationGarageId: 102
-    _expectedCarId: 2
-  - _sourceGarageId: 1
-    _destinationGarageId: 101
-    _expectedCarId: 3
-  - _sourceGarageId: 1
-    _destinationGarageId: 102
-    _expectedCarId: 4
-  - _sourceGarageId: 2
-    _destinationGarageId: 103
-    _expectedCarId: 5
-  - _sourceGarageId: 2
-    _destinationGarageId: 104
-    _expectedCarId: 6
-  - _sourceGarageId: 2
-    _destinationGarageId: 103
-    _expectedCarId: 7
-  - _sourceGarageId: 2
-    _destinationGarageId: 104
-    _expectedCarId: 8
-  - _sourceGarageId: 3
-    _destinationGarageId: 102
-    _expectedCarId: 9
-  - _sourceGarageId: 3
-    _destinationGarageId: 103
-    _expectedCarId: 10
-  - _sourceGarageId: 3
-    _destinationGarageId: 102
-    _expectedCarId: 11
-  - _sourceGarageId: 3
-    _destinationGarageId: 103
-    _expectedCarId: 12
-  - _sourceGarageId: 4
-    _destinationGarageId: 104
-    _expectedCarId: 13
-  - _sourceGarageId: 4
-    _destinationGarageId: 101
-    _expectedCarId: 14
-  - _sourceGarageId: 4
-    _destinationGarageId: 104
-    _expectedCarId: 15
-  - _sourceGarageId: 4
-    _destinationGarageId: 101
-    _expectedCarId: 16

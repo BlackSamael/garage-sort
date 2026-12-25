@@ -36,7 +36,7 @@ namespace GarageSort.Presentation.Tests
                                 carView.Initialize(car, art);
                                 views.Add(carView);
                                 return carView;
-                            }, true, true, 0);
+                            });
                             Assert.That(view.SlotCount, Is.EqualTo(capacity));
                             Assert.That(view.BorderColor, Is.EqualTo(theme.For(color)));
                             Assert.That(view.BackgroundColor, Is.EqualTo(Color.Lerp(theme.Mixed, theme.For(color), theme.CompletedTint)));

@@ -13,6 +13,7 @@ namespace GarageSort.Domain
         {
             GarageId = configuration.GarageId;
             Capacity = configuration.Capacity;
+            ReleaseStagingCapacity = configuration.ReleaseStagingCapacity;
             State = configuration.InitialState;
             AssignedColor = configuration.InitialAssignedColor;
             _cars = new List<Car>(configuration.InitialCars.Count);
@@ -30,6 +31,9 @@ namespace GarageSort.Domain
 
         /// <summary>Configured capacity, fixed for this runtime garage.</summary>
         public int Capacity { get; }
+
+        /// <summary>Configured capacity of this garage's release staging area.</summary>
+        public int ReleaseStagingCapacity { get; }
 
         /// <summary>Current state.</summary>
         public GarageState State { get; private set; }
@@ -145,38 +149,55 @@ namespace GarageSort.Domain
             return DomainResult.Success();
         }
 
-        /// <summary>Releases exactly the car nearest the exit.</summary>
-        public DomainResult<Car> TryReleaseNextCar()
+        /// <summary>Returns the size of the same-color queue prefix at the exit without mutation.</summary>
+        internal DomainResult<int> GetExitColorBatchCount()
         {
             if (State == GarageState.Completed)
             {
-                return DomainResult<Car>.Failure(DomainErrorCode.GarageCompleted, $"Completed garage {GarageId} cannot release cars.");
+                return DomainResult<int>.Failure(DomainErrorCode.GarageCompleted, $"Completed garage {GarageId} cannot release cars.");
             }
 
             if (State == GarageState.Locked)
             {
-                return DomainResult<Car>.Failure(DomainErrorCode.UnsupportedGarageState, $"Locked garage {GarageId} is unsupported.");
+                return DomainResult<int>.Failure(DomainErrorCode.UnsupportedGarageState, $"Locked garage {GarageId} is unsupported.");
             }
 
             if (_cars.Count == 0)
             {
-                return DomainResult<Car>.Failure(DomainErrorCode.GarageEmpty, $"Garage {GarageId} is empty.");
+                return DomainResult<int>.Failure(DomainErrorCode.GarageEmpty, $"Garage {GarageId} is empty.");
             }
 
-            var releasedCar = _cars[0];
-            _cars.RemoveAt(0);
+            var exitColor = _cars[0].Color;
+            var count = 1;
+            while (count < _cars.Count && _cars[count].Color == exitColor) count++;
+            return DomainResult<int>.Success(count);
+        }
+
+        /// <summary>Removes a validated same-color prefix and returns defensive car copies.</summary>
+        internal DomainResult<IReadOnlyList<Car>> ReleaseExitColorBatch(int count)
+        {
+            var available = GetExitColorBatchCount();
+            if (!available.IsSuccess)
+                return DomainResult<IReadOnlyList<Car>>.Failure(available.Error.Code, available.Error.Message);
+            if (count <= 0 || count > available.Value)
+                return DomainResult<IReadOnlyList<Car>>.Failure(DomainErrorCode.InvalidConfiguration,
+                    $"Garage {GarageId} cannot release a batch of {count} cars from its exit.");
+
+            var released = new List<Car>(count);
+            for (var i = 0; i < count; i++) released.Add(new Car(_cars[i].Id, _cars[i].Color));
+            _cars.RemoveRange(0, count);
             if (_cars.Count == 0)
             {
                 State = GarageState.Empty;
                 AssignedColor = null;
             }
 
-            return DomainResult<Car>.Success(new Car(releasedCar.Id, releasedCar.Color));
+            return DomainResult<IReadOnlyList<Car>>.Success(released.AsReadOnly());
         }
 
         /// <summary>Creates an immutable copy of current garage state.</summary>
         public GarageSnapshot CaptureSnapshot() =>
-            new GarageSnapshot(GarageId, Capacity, State, AssignedColor, _cars);
+            new GarageSnapshot(GarageId, Capacity, ReleaseStagingCapacity, State, AssignedColor, _cars);
 
         internal bool ContainsCarId(int carId)
         {
@@ -191,19 +212,19 @@ namespace GarageSort.Domain
             return false;
         }
 
-        /// <summary>Restores a car removed by a transfer at its exact prior queue index and state.</summary>
-        internal DomainResult RestoreTransferredCar(Car car, int queueIndex, GarageState previousState,
+        /// <summary>Restores a traffic-owned car to an exact prior queue position and garage state.</summary>
+        internal DomainResult RestoreCarAtQueuePosition(Car car, int queueIndex, GarageState previousState,
             CarColor? previousAssignedColor)
         {
             if (car == null || !CarColorRules.IsValid(car.Color))
             {
-                return DomainResult.Failure(DomainErrorCode.InvalidCar, "A valid transferred car is required for restoration.");
+                return DomainResult.Failure(DomainErrorCode.InvalidCar, "A valid traffic-owned car is required for restoration.");
             }
 
             if (queueIndex < 0 || queueIndex > _cars.Count)
             {
-                return DomainResult.Failure(DomainErrorCode.InvalidTransfer,
-                    $"Transfer source queue index {queueIndex} is invalid for garage {GarageId}.");
+                return DomainResult.Failure(DomainErrorCode.InvalidConfiguration,
+                    $"Queue index {queueIndex} is invalid for garage {GarageId} restoration.");
             }
 
             if (ContainsCarId(car.Id))
@@ -215,8 +236,8 @@ namespace GarageSort.Domain
             if (previousState == GarageState.Completed || previousState == GarageState.Locked ||
                 (previousAssignedColor.HasValue && !CarColorRules.IsValid(previousAssignedColor.Value)))
             {
-                return DomainResult.Failure(DomainErrorCode.InvalidTransfer,
-                    $"Transfer source state for garage {GarageId} cannot be restored.");
+                return DomainResult.Failure(DomainErrorCode.InvalidConfiguration,
+                    $"Prior state for garage {GarageId} cannot be restored.");
             }
 
             _cars.Insert(queueIndex, new Car(car.Id, car.Color));

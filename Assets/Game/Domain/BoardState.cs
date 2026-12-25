@@ -4,13 +4,15 @@ using System.Collections.ObjectModel;
 
 namespace GarageSort.Domain
 {
-    /// <summary>Owns runtime garages, road availability, and authoritative transfer state.</summary>
+    /// <summary>Owns runtime garages and authoritative garage/staging car ownership.</summary>
     public sealed class BoardState
     {
         private readonly Dictionary<int, Garage> _garagesById;
         private readonly List<int> _garageOrder;
         private readonly RoadNetwork _roadNetwork;
-        private ActiveTransferState _activeTransfer;
+        private readonly List<StagedCarSnapshot> _trafficStaging = new List<StagedCarSnapshot>();
+        private long _nextBatchId = 1;
+        private long _nextReleaseSequence = 1;
 
         private BoardState(Dictionary<int, Garage> garagesById, List<int> garageOrder,
             InitialStateSnapshot initialSnapshot, RoadNetwork roadNetwork)
@@ -24,15 +26,40 @@ namespace GarageSort.Domain
         /// <summary>Unchanging state captured when this board was created.</summary>
         public InitialStateSnapshot InitialSnapshot { get; }
 
-        /// <summary>Whether one car is currently owned by the in-transit state.</summary>
-        public bool HasActiveTransfer => _activeTransfer != null;
+        /// <summary>Whether one or more cars are owned by release staging.</summary>
+        public bool HasStagedCars => _trafficStaging.Count > 0;
 
-        /// <summary>Whether every remaining car is in a completed garage and no car is in transit.</summary>
+        /// <summary>Staged traffic cars in global release order.</summary>
+        public IReadOnlyList<StagedCarSnapshot> GetStagedCars()
+        {
+            var copies = new List<StagedCarSnapshot>(_trafficStaging.Count);
+            for (var i = 0; i < _trafficStaging.Count; i++)
+            {
+                var car = _trafficStaging[i];
+                copies.Add(new StagedCarSnapshot(car.Car, car.SourceGarageId, car.BatchId,
+                    car.BatchOrder, car.ReleaseSequence));
+            }
+            return new ReadOnlyCollection<StagedCarSnapshot>(copies);
+        }
+
+        /// <summary>Number of staged cars released from one garage.</summary>
+        public DomainResult<int> GetStagedCarCount(int garageId)
+        {
+            if (!_garagesById.ContainsKey(garageId))
+                return DomainResult<int>.Failure(DomainErrorCode.GarageNotFound,
+                    $"Garage {garageId} was not found.");
+            var count = 0;
+            for (var i = 0; i < _trafficStaging.Count; i++)
+                if (_trafficStaging[i].SourceGarageId == garageId) count++;
+            return DomainResult<int>.Success(count);
+        }
+
+        /// <summary>Whether all garage-owned cars are completed and no cars remain in release staging.</summary>
         public bool IsWon
         {
             get
             {
-                if (_activeTransfer != null || _garageOrder.Count == 0)
+                if (_trafficStaging.Count > 0 || _garageOrder.Count == 0)
                 {
                     return false;
                 }
@@ -54,46 +81,6 @@ namespace GarageSort.Domain
                 return hasCompletedGarage;
             }
         }
-
-        /// <summary>Whether at least one source/destination pair currently passes Domain validation.</summary>
-        public bool HasLegalTransfer()
-        {
-            if (_activeTransfer != null) return false;
-            for (var sourceIndex = 0; sourceIndex < _garageOrder.Count; sourceIndex++)
-            {
-                var source = _garagesById[_garageOrder[sourceIndex]];
-                if (source.Cars.Count == 0) continue;
-                for (var destinationIndex = 0; destinationIndex < _garageOrder.Count; destinationIndex++)
-                {
-                    if (sourceIndex == destinationIndex) continue;
-                    if (CanBeginTransfer(source.GarageId, _garageOrder[destinationIndex]).IsSuccess) return true;
-                }
-            }
-            return false;
-        }
-
-        /// <summary>Whether unsorted cars remain and no legal transfer can be started.</summary>
-        public bool IsLost
-        {
-            get
-            {
-                if (_activeTransfer != null) return false;
-                var hasUnsortedCars = false;
-                for (var i = 0; i < _garageOrder.Count; i++)
-                {
-                    var garage = _garagesById[_garageOrder[i]];
-                    if (garage.State != GarageState.Completed && garage.Cars.Count > 0)
-                    {
-                        hasUnsortedCars = true;
-                        break;
-                    }
-                }
-                return hasUnsortedCars && !HasLegalTransfer();
-            }
-        }
-
-        /// <summary>Immutable current transfer information, or null when no transfer is active.</summary>
-        public TransferSnapshot ActiveTransfer => _activeTransfer == null ? null : _activeTransfer.Capture();
 
         /// <summary>Creates and validates a fresh board from garage configurations.</summary>
         public static DomainResult<BoardState> Create(IEnumerable<GarageConfiguration> configurations) =>
@@ -209,18 +196,6 @@ namespace GarageSort.Domain
             return new ReadOnlyCollection<GarageSnapshot>(snapshots);
         }
 
-        /// <summary>Returns the number of destination slots reserved by an active transfer.</summary>
-        public DomainResult<int> GetReservedCapacity(int garageId)
-        {
-            if (!_garagesById.ContainsKey(garageId))
-            {
-                return DomainResult<int>.Failure(DomainErrorCode.GarageNotFound, $"Garage {garageId} was not found.");
-            }
-
-            return DomainResult<int>.Success(_activeTransfer != null &&
-                _activeTransfer.DestinationGarageId == garageId ? 1 : 0);
-        }
-
         /// <summary>Returns whether a configured Traffic Gate currently permits passage.</summary>
         public DomainResult<bool> IsTrafficGateOpen(int gateId)
         {
@@ -236,18 +211,6 @@ namespace GarageSort.Domain
         /// <summary>Receives one car after validating the garage and level-wide identity.</summary>
         public DomainResult TryReceive(int garageId, Car incomingCar)
         {
-            if (_activeTransfer != null)
-            {
-                return DomainResult.Failure(DomainErrorCode.TransferInProgress,
-                    "Board garage contents cannot be changed while a transfer is active.");
-            }
-
-            if (_roadNetwork != null)
-            {
-                return DomainResult.Failure(DomainErrorCode.TransferRequired,
-                    "Boards with a road network can receive cars only by completing a Domain transfer.");
-            }
-
             if (!_garagesById.TryGetValue(garageId, out var garage))
             {
                 return DomainResult.Failure(DomainErrorCode.GarageNotFound, $"Garage {garageId} was not found.");
@@ -266,190 +229,46 @@ namespace GarageSort.Domain
             return garage.TryReceive(incomingCar);
         }
 
-        /// <summary>Releases exactly one car outside a transfer lifecycle.</summary>
-        public DomainResult<Car> TryReleaseNextCar(int garageId)
+        /// <summary>
+        /// Atomically releases the complete consecutive same-color prefix at the garage exit
+        /// into that garage's configured release staging area.
+        /// </summary>
+        public DomainResult<BatchReleaseResult> ReleaseBatch(int garageId)
         {
-            if (_activeTransfer != null)
-            {
-                return DomainResult<Car>.Failure(DomainErrorCode.TransferInProgress,
-                    "Board garage contents cannot be changed while a transfer is active.");
-            }
-
-            if (_roadNetwork != null)
-            {
-                return DomainResult<Car>.Failure(DomainErrorCode.TransferRequired,
-                    "Boards with a road network can release cars only by beginning a Domain transfer.");
-            }
-
             if (!_garagesById.TryGetValue(garageId, out var garage))
-            {
-                return DomainResult<Car>.Failure(DomainErrorCode.GarageNotFound, $"Garage {garageId} was not found.");
-            }
+                return DomainResult<BatchReleaseResult>.Failure(DomainErrorCode.GarageNotFound,
+                    $"Garage {garageId} was not found.");
 
-            return garage.TryReleaseNextCar();
+            var batchCount = garage.GetExitColorBatchCount();
+            if (!batchCount.IsSuccess)
+                return DomainResult<BatchReleaseResult>.Failure(batchCount.Error.Code, batchCount.Error.Message);
+
+            var stagedCount = 0;
+            for (var i = 0; i < _trafficStaging.Count; i++)
+                if (_trafficStaging[i].SourceGarageId == garageId) stagedCount++;
+            var available = garage.ReleaseStagingCapacity - stagedCount;
+            if (batchCount.Value > available)
+                return DomainResult<BatchReleaseResult>.Failure(DomainErrorCode.InsufficientStagingCapacity,
+                    $"Garage {garageId} needs {batchCount.Value} staging spaces but only {available} are available.");
+
+            // All checks happen before either the garage queue or staging ownership changes.
+            var released = garage.ReleaseExitColorBatch(batchCount.Value);
+            if (!released.IsSuccess)
+                return DomainResult<BatchReleaseResult>.Failure(released.Error.Code, released.Error.Message);
+
+            var batchId = _nextBatchId++;
+            var batch = new List<StagedCarSnapshot>(released.Value.Count);
+            for (var i = 0; i < released.Value.Count; i++)
+            {
+                var staged = new StagedCarSnapshot(released.Value[i], garageId, batchId, i,
+                    _nextReleaseSequence++);
+                _trafficStaging.Add(staged);
+                batch.Add(staged);
+            }
+            return DomainResult<BatchReleaseResult>.Success(new BatchReleaseResult(garageId, batchId, batch));
         }
 
-        /// <summary>Validates a transfer without changing garage or transfer state.</summary>
-        public DomainResult CanBeginTransfer(int sourceGarageId, int destinationGarageId)
-        {
-            var validation = ValidateTransferConditions(sourceGarageId, destinationGarageId,
-                out _, out _);
-            return validation;
-        }
-
-        /// <summary>Validates and starts one transfer using its fixed authored route.</summary>
-        public DomainResult<TransferSnapshot> BeginTransfer(int sourceGarageId, int destinationGarageId)
-        {
-            var validation = ValidateTransferConditions(sourceGarageId, destinationGarageId,
-                out var source, out var route);
-            if (!validation.IsSuccess)
-            {
-                return DomainResult<TransferSnapshot>.Failure(validation.Error.Code, validation.Error.Message);
-            }
-
-            var sourceState = source.State;
-            var sourceAssignedColor = source.AssignedColor;
-            var operationId = new TransferOperationId(Guid.NewGuid());
-            var release = source.TryReleaseNextCar();
-            if (!release.IsSuccess)
-            {
-                return DomainResult<TransferSnapshot>.Failure(release.Error.Code, release.Error.Message);
-            }
-
-            _activeTransfer = new ActiveTransferState(operationId, release.Value, sourceGarageId, 0,
-                sourceState, sourceAssignedColor, destinationGarageId, route);
-            return DomainResult<TransferSnapshot>.Success(_activeTransfer.Capture());
-        }
-
-        private DomainResult ValidateTransferConditions(int sourceGarageId, int destinationGarageId,
-            out Garage source, out FixedRoute route)
-        {
-            source = null;
-            route = null;
-
-            if (_activeTransfer != null)
-            {
-                return DomainResult.Failure(DomainErrorCode.TransferInProgress,
-                    "Only one transfer can be active at a time.");
-            }
-
-            if (!_garagesById.TryGetValue(sourceGarageId, out source))
-            {
-                return DomainResult.Failure(DomainErrorCode.GarageNotFound,
-                    $"Source garage {sourceGarageId} was not found.");
-            }
-
-            if (!_garagesById.TryGetValue(destinationGarageId, out var destination))
-            {
-                return DomainResult.Failure(DomainErrorCode.GarageNotFound,
-                    $"Destination garage {destinationGarageId} was not found.");
-            }
-
-            if (sourceGarageId == destinationGarageId)
-            {
-                return DomainResult.Failure(DomainErrorCode.InvalidTransfer,
-                    "Source and destination garages must be different.");
-            }
-
-            if (_roadNetwork == null)
-            {
-                return DomainResult.Failure(DomainErrorCode.InvalidRoadConfiguration,
-                    "This board has no authored road network.");
-            }
-
-            if (source.State == GarageState.Completed)
-            {
-                return DomainResult.Failure(DomainErrorCode.GarageCompleted,
-                    $"Completed garage {sourceGarageId} cannot release cars.");
-            }
-
-            if (source.State == GarageState.Locked)
-            {
-                return DomainResult.Failure(DomainErrorCode.UnsupportedGarageState,
-                    $"Locked garage {sourceGarageId} is unsupported.");
-            }
-
-            var car = source.NextCarToExit;
-            if (car == null)
-            {
-                return DomainResult.Failure(DomainErrorCode.GarageEmpty,
-                    $"Source garage {sourceGarageId} is empty.");
-            }
-
-            var destinationValidation = destination.CanReceive(car);
-            if (!destinationValidation.IsSuccess)
-            {
-                return DomainResult.Failure(destinationValidation.Error.Code,
-                    destinationValidation.Error.Message);
-            }
-
-            var reservedCapacity = _activeTransfer != null &&
-                _activeTransfer.DestinationGarageId == destinationGarageId ? 1 : 0;
-            if (destination.Cars.Count + reservedCapacity >= destination.Capacity)
-            {
-                return DomainResult.Failure(DomainErrorCode.GarageFull,
-                    $"Destination garage {destinationGarageId} has no unreserved capacity.");
-            }
-
-            if (!_roadNetwork.TryGetRoute(sourceGarageId, destinationGarageId, out route))
-            {
-                return DomainResult.Failure(DomainErrorCode.NoConfiguredRoute,
-                    $"No fixed authored route is configured from garage {sourceGarageId} to garage {destinationGarageId}.");
-            }
-
-            var routeValidation = ValidateRouteAvailability(route);
-            if (!routeValidation.IsSuccess)
-            {
-                return routeValidation;
-            }
-
-            return DomainResult.Success();
-        }
-
-        /// <summary>Commits the in-transit car at the destination's far end.</summary>
-        public DomainResult CompleteTransfer(TransferOperationId operationId)
-        {
-            var activeValidation = ValidateActiveOperation(operationId);
-            if (!activeValidation.IsSuccess) return activeValidation;
-
-            var transfer = _activeTransfer;
-            var destination = _garagesById[transfer.DestinationGarageId];
-            if (destination.Cars.Count + 1 > destination.Capacity)
-            {
-                return DomainResult.Failure(DomainErrorCode.GarageFull,
-                    $"Destination garage {transfer.DestinationGarageId} no longer has reserved capacity.");
-            }
-
-            var receiveValidation = destination.CanReceive(transfer.Car);
-            if (!receiveValidation.IsSuccess)
-            {
-                return receiveValidation;
-            }
-
-            var receive = destination.TryReceive(transfer.Car);
-            if (!receive.IsSuccess) return receive;
-
-            _activeTransfer = null;
-            return DomainResult.Success();
-        }
-
-        /// <summary>Restores the in-transit car to its original source position and state.</summary>
-        public DomainResult CancelTransfer(TransferOperationId operationId)
-        {
-            var activeValidation = ValidateActiveOperation(operationId);
-            if (!activeValidation.IsSuccess) return activeValidation;
-
-            var transfer = _activeTransfer;
-            var source = _garagesById[transfer.SourceGarageId];
-            var restore = source.RestoreTransferredCar(transfer.Car, transfer.SourceQueueIndex,
-                transfer.SourceState, transfer.SourceAssignedColor);
-            if (!restore.IsSuccess) return restore;
-
-            _activeTransfer = null;
-            return DomainResult.Success();
-        }
-
-        /// <summary>Reconstructs the original board with no active transfer or capacity reservation.</summary>
+        /// <summary>Reconstructs the original board and clears all traffic staging and release counters.</summary>
         public BoardState Restart()
         {
             var garages = new Dictionary<int, Garage>(_garageOrder.Count);
@@ -462,57 +281,14 @@ namespace GarageSort.Domain
                     snapshot.Capacity,
                     snapshot.State,
                     snapshot.AssignedColor,
-                    snapshot.Cars);
+                    snapshot.Cars,
+                    snapshot.ReleaseStagingCapacity);
                 var garage = Garage.Create(configuration).Value;
                 garages.Add(garage.GarageId, garage);
                 order.Add(garage.GarageId);
             }
 
             return new BoardState(garages, order, InitialSnapshot, _roadNetwork);
-        }
-
-        private DomainResult ValidateRouteAvailability(FixedRoute route)
-        {
-            for (var i = 0; i < route.OrderedSegmentIds.Count; i++)
-            {
-                var segmentId = route.OrderedSegmentIds[i];
-                if (!_roadNetwork.TryGetSegment(segmentId, out var segment))
-                {
-                    return DomainResult.Failure(DomainErrorCode.InvalidRoute,
-                        $"Fixed route references missing segment {segmentId}.");
-                }
-
-                if (segment.IsBlocked)
-                {
-                    return DomainResult.Failure(DomainErrorCode.RoadBlocked,
-                        $"Road segment {segmentId} is blocked.");
-                }
-
-                if (_roadNetwork.TryGetGateForSegment(segmentId, out var gate) &&
-                    _garagesById[gate.UnlockGarageId].State != GarageState.Completed)
-                {
-                    return DomainResult.Failure(DomainErrorCode.RoadBlocked,
-                        $"Traffic gate {gate.GateId} blocks road segment {segmentId} until garage {gate.UnlockGarageId} is Completed.");
-                }
-            }
-
-            return DomainResult.Success();
-        }
-
-        private DomainResult ValidateActiveOperation(TransferOperationId operationId)
-        {
-            if (_activeTransfer == null)
-            {
-                return DomainResult.Failure(DomainErrorCode.NoActiveTransfer, "There is no active transfer to resolve.");
-            }
-
-            if (_activeTransfer.OperationId != operationId)
-            {
-                return DomainResult.Failure(DomainErrorCode.StaleOperationId,
-                    "The operation ID does not match the active transfer.");
-            }
-
-            return DomainResult.Success();
         }
 
         private bool ContainsCarId(int carId)
@@ -525,36 +301,9 @@ namespace GarageSort.Domain
                 }
             }
 
-            return _activeTransfer != null && _activeTransfer.Car.Id == carId;
-        }
-
-        private sealed class ActiveTransferState
-        {
-            public ActiveTransferState(TransferOperationId operationId, Car car, int sourceGarageId,
-                int sourceQueueIndex, GarageState sourceState, CarColor? sourceAssignedColor,
-                int destinationGarageId, FixedRoute route)
-            {
-                OperationId = operationId;
-                Car = new Car(car.Id, car.Color);
-                SourceGarageId = sourceGarageId;
-                SourceQueueIndex = sourceQueueIndex;
-                SourceState = sourceState;
-                SourceAssignedColor = sourceAssignedColor;
-                DestinationGarageId = destinationGarageId;
-                Route = route;
-            }
-
-            public TransferOperationId OperationId { get; }
-            public Car Car { get; }
-            public int SourceGarageId { get; }
-            public int SourceQueueIndex { get; }
-            public GarageState SourceState { get; }
-            public CarColor? SourceAssignedColor { get; }
-            public int DestinationGarageId { get; }
-            public FixedRoute Route { get; }
-
-            public TransferSnapshot Capture() => new TransferSnapshot(OperationId, Car, SourceGarageId,
-                SourceQueueIndex, SourceState, SourceAssignedColor, DestinationGarageId, Route);
+            for (var i = 0; i < _trafficStaging.Count; i++)
+                if (_trafficStaging[i].Car.Id == carId) return true;
+            return false;
         }
     }
 }

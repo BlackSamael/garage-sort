@@ -44,29 +44,25 @@ Use events or explicit results to communicate between gameplay and presentation.
 
 - Each garage has a configurable capacity stored in its garage runtime configuration and authored level/garage data.
 - Garage capacity must be positive. Do not assume a fixed capacity of four in domain rules, transfer validation, completion, restart, or tests.
-- Each transfer moves exactly one car.
-- Source selection always removes the car nearest the garage exit.
+- The only player-triggered release operation is `ReleaseBatch(garageId)`.
+- Batch release identifies the exit-nearest car and stages the complete consecutive same-color prefix. No individual car or destination is selected.
 - Initial mixed source garages can contain multiple car colors.
-- A MixedSource garage can act as both a source and destination while available; a release removes exactly its next-to-exit car.
+- MixedSource garage admission remains a Domain rule for future traffic: an incoming car must match the current exit-nearest car. There is no player-selected destination in the current milestone.
 - A MixedSource garage can receive a car only when its color matches the current car nearest that garage's exit. Do not scan or compare against the other cars in the garage. Append an accepted car at the far end, opposite the exit, so the current next-to-exit car remains next.
 - An empty garage accepts any color.
 - The first incoming car to an Empty garage assigns its color.
-- A Filling garage accepts only cars matching its assigned color and can be both a source and a destination.
+- A Filling garage accepts only cars matching its assigned color. Batch release is its player-triggered removal; Domain admission remains available for future traffic.
 - A garage becomes Completed when occupancy equals configured capacity and every car has the same color. An assigned color is not required to meet this condition; when completion occurs, set the assigned color to that uniform car color.
 - A full, uniform MixedSource garage becomes Completed.
 - Completed garages remain occupied and permanently unavailable.
 - Completed garages cannot release or receive cars.
 - For all garages, append each accepted incoming car at the far end of the ordered queue, opposite the exit. Existing cars keep their order; the car nearest the exit remains the next car released.
 - Filling and MixedSource garages become Empty when their last car leaves; clear any assigned color as part of the Domain transition.
-- Cars travel between garages using connected looping road paths.
-- Only one transfer can be active at a time.
-- The Domain owns authoritative transfer state and car ownership. During a transfer, the car is owned by the Domain's explicit in-transit state, not by either garage or Presentation.
-- BeginTransfer validates the source, destination, fixed authored route, directed graph continuity, and current blocked-connection/Traffic Gate conditions before changing state. A failed begin has no side effects.
-- A successful BeginTransfer removes exactly one exit-nearest car from its source, records its exact source queue index and pre-transfer source state/color, and reserves one destination capacity slot.
-- CompleteTransfer appends the in-transit car at the far end of the reserved destination. CancelTransfer restores the car at its exact original source queue position and restores the source state/assigned color, then releases the destination reservation.
-- Domain-generated operation IDs identify the active transfer and are not reused across restart. Duplicate or stale completion/cancellation callbacks are rejected without mutation. Restart rebuilds the exact original board and clears active transfer state, making callbacks from the previous state stale.
-- At all times, each car ID has exactly one owner: one garage queue or the active in-transit state. Transfers must never duplicate or lose cars.
-- Invalid transfers must not mutate gameplay state.
+- A positive, configurable per-garage release staging capacity is authored in level data. Current levels use four; this is not a Domain-wide constant.
+- ReleaseBatch validates that the complete consecutive prefix fits before mutation. Road occupancy is not checked. Rejection leaves the garage and staging unchanged.
+- Released cars are owned by Domain traffic staging and retain car identity/color, source garage ID, batch ID, batch order, and global release sequence. Each ID is owned by exactly one garage queue or staging record.
+- Staging capacity remains occupied until a later traffic milestone implements admission/departure. No destination, route, movement, operation callback, or transfer reservation is part of this milestone.
+- Restart rebuilds exact initial garage configuration/order and clears staged cars and release counters.
 - Win when every car has been sorted into completed garages.
 - Lose when unsorted cars remain and no legal transfer is possible.
 - Restart reconstructs the exact original state, including each garage's capacity, state, assigned color, car identities, and ordered car inventory.
@@ -85,7 +81,7 @@ Use events or explicit results to communicate between gameplay and presentation.
 
 ## Level Requirements
 
-Create three configurable ScriptableObject level definitions in `Assets/GameContent/Levels` and validate them into fresh Domain boards through the Data assembly. Keep authored assets separate from mutable runtime state. Each asset must include initial garages/cars/capacities, direct road-node bindings, directed graph segments, fixed routes, completion goals, and a reproducible winning sequence.
+Create three configurable ScriptableObject level definitions in `Assets/GameContent/Levels` and validate them into fresh Domain boards through the Data assembly. Keep authored assets separate from mutable runtime state. Each asset must include initial garages/cars/capacities, direct road-node bindings, directed graph segments, fixed routes, and completion goals.
 
 Level 1:
 - Three colors.
@@ -105,9 +101,9 @@ Level 3:
 - Traffic Gate obstacle.
 - Gate opens when garage 101 is completed. Every authored route leaving source garage 5 crosses the gate so its cars cannot be transferred before that unlock condition.
 
-All levels must have verified winning solutions.
+All current level assets must pass initial-state, goal, graph, route, and gate structural validation. Verified traffic solutions are deferred until traffic admission and movement exist.
 
-The authored levels contain 12, 16, and 20 cars respectively. Capacity four is an authored value for these assets only; runtime capacity remains configurable. Author one route for each ordered pair of distinct garages, validate route connectivity and references, and replay every recorded winning transfer through `TransferCoordinator` using its returned operation ID.
+The authored levels contain 12, 16, and 20 cars respectively. Capacity four is an authored value for these assets only; runtime capacity remains configurable. Keep graph and fixed-route data structurally validated for later milestones; no manual transfer sequence or route execution is part of Revised Milestone 1.
 
 Level-definition garage, car, road-node, road-segment, and Traffic Gate IDs must be positive. Enforce uniqueness for garage, car, node, segment, gate, and directed garage-pair route keys.
 
@@ -124,7 +120,7 @@ Support:
 - Configurable blocked connections.
 - Fixed authored routes containing source garage ID, destination garage ID, and ordered route node and segment IDs.
 
-Validate route garage/node/segment references, directed node-to-node connectivity, and blocked connections or closed Traffic Gates. Route selection uses the authored route for the source/destination pair; do not use route discovery or shortest-path routing. The Domain validates and returns the fixed route. Unity presentation animates the car along that returned route.
+Validate route garage/node/segment references, directed node-to-node connectivity, and blocked connections or closed Traffic Gates as authored data. Route records are retained for later traffic milestones; Revised Milestone 1 does not select a route or animate cars along it.
 
 Do not teleport cars between garages.
 
@@ -154,20 +150,17 @@ Test:
 - A full uniform MixedSource completes and receives the uniform color as its assigned color.
 - Last-car removal from Filling changes it to Empty and clears assigned color.
 - Invalid initial states (including unsupported Locked), capacities, duplicate car IDs, and invalid car colors are rejected with clear errors.
-- Single-car transfer.
-- Invalid transfers.
-- Transfer begin, completion, cancellation, destination reservation, and exact source-position restoration.
-- Stale and duplicate completion/cancellation callbacks.
-- One active transfer and no car duplication or loss across in-transit ownership.
+- Complete exit-side batch detection and first-different-color stopping.
+- Atomic rejection when per-garage staging capacity is insufficient.
+- Stable batch IDs, batch order, and release sequence.
+- Unique ownership across garage queues and traffic staging; staged IDs cannot be received into another garage.
 - Garage completion.
 - Fixed-route reference and directed-connectivity validation.
 - Blocked routes.
-- Traffic Gate unlocking.
-- Win and lose conditions.
+- Traffic Gate configuration and closed initial state.
 - Restart state restoration.
-- Loading and validating every authored level asset, including unique IDs, direct garage bindings, complete fixed-route tables, goals, and initial garage invariants.
-- Replaying each level's complete winning sequence through the Domain and Application APIs; verify exit-nearest selection, all target garages Completed, no active transfer or reservation, the win predicate, and exact restart reconstruction.
-- Verifying Level 3's configured gate blocks its route before the unlock garage completes and permits it afterward.
+- Loading every authored level and validating garage, car, graph, route, gate, goal, and initial-state data. Test batch release and exact restart independently from future traffic routing.
+- Verifying Level 3's authored routes from Garage 5 all cross the configured gate; batch release does not open the gate.
 
 Run tests after meaningful changes.
 
@@ -225,3 +218,13 @@ A milestone is complete only when:
 - Documentation is updated where necessary.
 
 Always prioritize a small, correct and polished game over unnecessary complexity.
+
+## Revised Milestone 1: automatic batch release (current gameplay contract)
+
+This section supersedes earlier manual source-to-destination transfer and one-car transfer rules. The player selects a garage; a garage-level `ReleaseBatch(garageId)` identifies the exit-nearest car and stages the complete consecutive same-color prefix. The tapped parked car, if input is later added, does not choose the batch. There is no destination choice in this gameplay contract.
+
+Each garage has a separately authored, positive `ReleaseStagingCapacity`; the existing level assets author four. The Domain validates the whole batch against remaining source staging capacity before mutating anything. Road occupancy is not checked at release time. Successful release removes the prefix from the garage and creates immutable traffic-owned records carrying car ID/color, source garage ID, batch ID, zero-based batch order, and monotonically increasing release sequence. The complete ID set must have exactly one owner across garage queues and traffic staging. Insufficient capacity or any invalid source rejects without state changes.
+
+When the released prefix empties a garage, it becomes Empty and clears assigned color. If cars remain, its existing state/color remain valid. Completed garages cannot release. Restart recreates the exact initial garage snapshots, clears all staged cars and temporary release ordering, and begins fresh batch/release counters.
+
+Application exposes `ReleaseBatch(garageId)` and returns the Domain result. It does not choose a destination or simulate movement. Garage-to-garage manual transfer is superseded by this rule and must not be offered as an alternate gameplay mechanic. Road graphs and authored route data remain available for later traffic milestones; this milestone does not move staged cars.

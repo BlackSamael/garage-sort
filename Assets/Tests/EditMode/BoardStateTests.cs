@@ -159,7 +159,7 @@ namespace GarageSort.Domain.Tests
                     new Car(1, CarColor.Red), new Car(2, CarColor.Blue), new Car(3, CarColor.Green)),
                 Config(2, 2, GarageState.Empty, null));
 
-            Assert.That(board.TryReleaseNextCar(1).IsSuccess, Is.True);
+            Assert.That(board.ReleaseBatch(1).IsSuccess, Is.True);
             Assert.That(board.TryReceive(2, new Car(4, CarColor.Purple)).IsSuccess, Is.True);
             var restarted = board.Restart();
 
@@ -187,9 +187,10 @@ namespace GarageSort.Domain.Tests
                     new Car(1, CarColor.Red), new Car(2, CarColor.Red)));
 
             var restarted = board.Restart();
-            Assert.That(board.TryReleaseNextCar(1).IsSuccess, Is.True);
+            Assert.That(board.ReleaseBatch(1).IsSuccess, Is.True);
 
-            Assert.That(board.GetGarage(1).Value.Cars.Count, Is.EqualTo(1));
+            Assert.That(board.GetGarage(1).Value.Cars.Count, Is.Zero);
+            Assert.That(board.GetStagedCars().Count, Is.EqualTo(2));
             Assert.That(restarted.GetGarage(1).Value.Cars.Count, Is.EqualTo(2));
             Assert.That(restarted.GetGarage(1).Value.Cars[0].Id, Is.EqualTo(1));
         }
