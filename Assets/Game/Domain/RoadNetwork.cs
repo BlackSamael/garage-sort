@@ -123,6 +123,8 @@ namespace GarageSort.Domain
         }
 
         internal bool HasConnection(int garageId) => _connectionsByGarageId.ContainsKey(garageId);
+        internal bool TryGetConnection(int garageId, out GarageRoadConnection connection) =>
+            _connectionsByGarageId.TryGetValue(garageId, out connection);
         internal bool TryGetRoute(int sourceGarageId, int destinationGarageId, out FixedRoute route) =>
             _routesByPair.TryGetValue(PairKey(sourceGarageId, destinationGarageId), out route);
         internal bool TryGetGate(int gateId, out TrafficGateConfiguration gate) => _gatesById.TryGetValue(gateId, out gate);

@@ -149,6 +149,24 @@ namespace GarageSort.Domain
             return DomainResult.Success();
         }
 
+        // The board has already validated and reserved this car's slot and color.
+        // A MixedSource exit may have changed since the reservation was made.
+        internal DomainResult ReceiveReserved(Car car)
+        {
+            if (car == null || !CarColorRules.IsValid(car.Color) || ContainsCarId(car.Id) ||
+                State == GarageState.Completed || State == GarageState.Locked || _cars.Count >= Capacity)
+                return DomainResult.Failure(DomainErrorCode.InvalidConfiguration,
+                    $"Reserved admission to garage {GarageId} is inconsistent.");
+            _cars.Add(new Car(car.Id, car.Color));
+            if (State == GarageState.Empty)
+            {
+                State = GarageState.Filling;
+                AssignedColor = car.Color;
+            }
+            CompleteIfFullAndUniform();
+            return DomainResult.Success();
+        }
+
         /// <summary>Returns the size of the same-color queue prefix at the exit without mutation.</summary>
         internal DomainResult<int> GetExitColorBatchCount()
         {

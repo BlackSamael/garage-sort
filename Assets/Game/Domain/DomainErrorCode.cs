@@ -21,6 +21,7 @@ namespace GarageSort.Domain
         InvalidRoadConfiguration,
         InvalidRoute,
         NoConfiguredRoute,
-        RoadBlocked
+        RoadBlocked,
+        InvalidTrafficConfiguration
     }
 }

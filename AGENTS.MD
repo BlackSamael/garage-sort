@@ -1,3 +1,14 @@
+## Revised Milestone 2 traffic contract
+
+The current traffic implementation uses `BoardState.CreateWithTraffic` with explicit logical settings and closed authored circulation itineraries. Production level assets retain their existing fixed routes until circulation is authored in a later milestone.
+
+- Use integer ticks and logical distances. Configure lane length, capacity and incoming priority per segment, and headway, clearance, speed, junction zone and capacity, entry holding and gate holding through `TrafficConfiguration`.
+- Release the entire exit-side color batch into Domain staging. Each car has one owner across garages and traffic. Advance with `AdvanceTrafficTick`.
+- Resolve boundary proposals by arrival tick, incoming segment priority, release sequence, batch order and car ID. Keep junction capacity occupied until the car clears its logical zone.
+- Follow the source itinerary in order, skip the origin, and retry on later laps. Reserve destination capacity and entry holding before leaving the road. Keep ownership in traffic until admission commits.
+- A reservation preserves its accepted color and slot through entry. Restart clears traffic, reservations and junction occupancy and reconstructs the initial board.
+- Keep presentation and production level authoring outside this milestone. Do not derive routes at runtime. Run both full Unity test suites after meaningful changes.
+
 # AGENTS.md – Garage Sort
 
 ## Role
@@ -47,11 +58,11 @@ Use events or explicit results to communicate between gameplay and presentation.
 - The only player-triggered release operation is `ReleaseBatch(garageId)`.
 - Batch release identifies the exit-nearest car and stages the complete consecutive same-color prefix. No individual car or destination is selected.
 - Initial mixed source garages can contain multiple car colors.
-- MixedSource garage admission remains a Domain rule for future traffic: an incoming car must match the current exit-nearest car. There is no player-selected destination in the current milestone.
+- MixedSource garage admission is a Domain rule: an incoming car must match the current exit-nearest car. The player never selects a destination.
 - A MixedSource garage can receive a car only when its color matches the current car nearest that garage's exit. Do not scan or compare against the other cars in the garage. Append an accepted car at the far end, opposite the exit, so the current next-to-exit car remains next.
 - An empty garage accepts any color.
 - The first incoming car to an Empty garage assigns its color.
-- A Filling garage accepts only cars matching its assigned color. Batch release is its player-triggered removal; Domain admission remains available for future traffic.
+- A Filling garage accepts only cars matching its assigned color. Batch release is its player-triggered removal and Domain traffic handles admission.
 - A garage becomes Completed when occupancy equals configured capacity and every car has the same color. An assigned color is not required to meet this condition; when completion occurs, set the assigned color to that uniform car color.
 - A full, uniform MixedSource garage becomes Completed.
 - Completed garages remain occupied and permanently unavailable.
@@ -64,7 +75,7 @@ Use events or explicit results to communicate between gameplay and presentation.
 - Staging capacity remains occupied until a later traffic milestone implements admission/departure. No destination, route, movement, operation callback, or transfer reservation is part of this milestone.
 - Restart rebuilds exact initial garage configuration/order and clears staged cars and release counters.
 - Win when every car has been sorted into completed garages.
-- Lose when unsorted cars remain and no legal transfer is possible.
+- The final loss condition is deferred while cars can circulate.
 - Restart reconstructs the exact original state, including each garage's capacity, state, assigned color, car identities, and ordered car inventory.
 
 ## Initial Configuration Validation
@@ -219,7 +230,7 @@ A milestone is complete only when:
 
 Always prioritize a small, correct and polished game over unnecessary complexity.
 
-## Revised Milestone 1: automatic batch release (current gameplay contract)
+## Revised Milestone 1: automatic batch release
 
 This section supersedes earlier manual source-to-destination transfer and one-car transfer rules. The player selects a garage; a garage-level `ReleaseBatch(garageId)` identifies the exit-nearest car and stages the complete consecutive same-color prefix. The tapped parked car, if input is later added, does not choose the batch. There is no destination choice in this gameplay contract.
 

@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 namespace GarageSort.Domain
 {
     /// <summary>Owns runtime garages and authoritative garage/staging car ownership.</summary>
-    public sealed class BoardState
+    public sealed partial class BoardState
     {
         private readonly Dictionary<int, Garage> _garagesById;
         private readonly List<int> _garageOrder;
@@ -59,7 +59,7 @@ namespace GarageSort.Domain
         {
             get
             {
-                if (_trafficStaging.Count > 0 || _garageOrder.Count == 0)
+                if (_trafficStaging.Count > 0 || _trafficCars.Count > 0 || _garageOrder.Count == 0)
                 {
                     return false;
                 }
@@ -226,6 +226,10 @@ namespace GarageSort.Domain
                 return DomainResult.Failure(DomainErrorCode.DuplicateCarId, $"Car ID {incomingCar.Id} is already present on the board.");
             }
 
+            if (GetReservationCount(garageId) > 0)
+                return DomainResult.Failure(DomainErrorCode.GarageFull,
+                    $"Garage {garageId} has traffic reservations. Use traffic admission to consume them.");
+
             return garage.TryReceive(incomingCar);
         }
 
@@ -263,6 +267,7 @@ namespace GarageSort.Domain
                 var staged = new StagedCarSnapshot(released.Value[i], garageId, batchId, i,
                     _nextReleaseSequence++);
                 _trafficStaging.Add(staged);
+                _releaseTicks.Add(staged.ReleaseSequence, TrafficTick);
                 batch.Add(staged);
             }
             return DomainResult<BatchReleaseResult>.Success(new BatchReleaseResult(garageId, batchId, batch));
@@ -288,7 +293,10 @@ namespace GarageSort.Domain
                 order.Add(garage.GarageId);
             }
 
-            return new BoardState(garages, order, InitialSnapshot, _roadNetwork);
+            var restarted = new BoardState(garages, order, InitialSnapshot, _roadNetwork);
+            restarted._trafficConfiguration = _trafficConfiguration;
+            restarted._itineraries = _itineraries;
+            return restarted;
         }
 
         private bool ContainsCarId(int carId)
@@ -303,6 +311,8 @@ namespace GarageSort.Domain
 
             for (var i = 0; i < _trafficStaging.Count; i++)
                 if (_trafficStaging[i].Car.Id == carId) return true;
+            for (var i = 0; i < _trafficCars.Count; i++)
+                if (_trafficCars[i].Release.Car.Id == carId) return true;
             return false;
         }
     }
