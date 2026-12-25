@@ -79,7 +79,7 @@ namespace GarageSort.Presentation
             art.Stroke(_check.transform,new Vector2(-0.06f,-0.16f),new Vector2(0.24f,0.18f),0.11f,Color.white,14);
         }
 
-        public void Refresh(GarageSnapshot snapshot, Func<Car,CarView> getCarView)
+        public void Refresh(GarageSnapshot snapshot, Func<Car,CarView> getCarView, bool placeCars = true)
         {
             var t = _theme;
             bool done = snapshot.State == GarageState.Completed;
@@ -101,6 +101,7 @@ namespace GarageSort.Presentation
                 color.a = i < snapshot.Cars.Count ? t.OccupiedSlotOpacity : t.EmptySlotOpacity;
                 _slotMarks[i].color = color;
             }
+            if (!placeCars) return;
             for (int i=0; i<snapshot.Cars.Count; i++)
             {
                 var view = getCarView(snapshot.Cars[i]);
@@ -111,6 +112,9 @@ namespace GarageSort.Presentation
                 view.SetMoving(false,_scale);
             }
         }
+
+        public Vector3 SlotPosition(int index) => _slots[index].position;
+        public float CarScale => _scale;
 
         public Vector2 ConnectionPoint(Vector2 node) =>
             (Vector2)transform.position + (node-(Vector2)transform.position).normalized * (Length/2);

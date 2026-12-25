@@ -48,6 +48,12 @@ namespace GarageSort.Domain
             public int ClearProgress;
         }
 
+        private struct QueuePosition
+        {
+            public int Id;
+            public int Rank;
+        }
+
         private TrafficConfiguration _trafficConfiguration;
         private Dictionary<int, CirculationItinerary> _itineraries;
         private readonly List<TrafficCar> _trafficCars = new List<TrafficCar>();
@@ -96,14 +102,78 @@ namespace GarageSort.Domain
             {
                 CirculationItinerary route = null;
                 if (_itineraries != null) _itineraries.TryGetValue(car.SourceGarageId, out route);
-                result.Add(new TrafficSnapshot(car, route, TrafficState.ReleaseStaged, null, 0, 0, 0, null, null));
+                result.Add(new TrafficSnapshot(car, route, TrafficState.ReleaseStaged, null, 0, 0, 0,
+                    null, null, null, null));
             }
+            var positions = CaptureQueuePositions();
             foreach (var car in _trafficCars)
+            {
+                bool queued = positions.TryGetValue(car, out var position);
                 result.Add(new TrafficSnapshot(car.Release, car.Route, car.State,
                     car.OnLane ? (int?)car.Route.SegmentIds[car.RouteIndex] : null,
-                    car.Progress, car.RouteIndex, car.Lap, car.GateId, car.Destination));
+                    car.Progress, car.RouteIndex, car.Lap, car.GateId, car.Destination,
+                    queued ? (int?)position.Id : null, queued ? (int?)position.Rank : null));
+            }
             result.Sort((a, b) => a.Release.ReleaseSequence.CompareTo(b.Release.ReleaseSequence));
             return new ReadOnlyCollection<TrafficSnapshot>(result);
+        }
+
+        // Read-only projections of the existing arbitration and commit order. The public list
+        // remains release-ordered for compatibility and must never be used as a FIFO queue.
+        private Dictionary<TrafficCar, QueuePosition> CaptureQueuePositions()
+        {
+            var result = new Dictionary<TrafficCar, QueuePosition>();
+            var gates = new Dictionary<int, List<TrafficCar>>();
+            var entries = new Dictionary<int, List<TrafficCar>>();
+            var junctions = new Dictionary<int, List<BoundaryRequest>>();
+            foreach (var car in _trafficCars)
+            {
+                if (car.GateId.HasValue)
+                {
+                    int id = car.GateId.Value;
+                    if (!gates.TryGetValue(id, out var list)) gates.Add(id, list = new List<TrafficCar>());
+                    list.Add(car);
+                }
+                else if (car.Destination.HasValue)
+                {
+                    int id = car.Destination.Value;
+                    if (!entries.TryGetValue(id, out var list)) entries.Add(id, list = new List<TrafficCar>());
+                    list.Add(car);
+                }
+                else if (car.State == TrafficState.WaitingAtJunction && car.OnLane)
+                {
+                    int segment = car.Route.SegmentIds[car.RouteIndex];
+                    _trafficConfiguration.TryGetSegment(segment, out var lane);
+                    var request = Request(car, (car.RouteIndex + 1) % car.Route.SegmentIds.Count,
+                        false, lane.IncomingPriority);
+                    if (!junctions.TryGetValue(request.NodeId, out var list))
+                        junctions.Add(request.NodeId, list = new List<BoundaryRequest>());
+                    list.Add(request);
+                }
+            }
+            foreach (var pair in gates)
+            {
+                pair.Value.Sort((a, b) => a.GateOrder.CompareTo(b.GateOrder));
+                for (int i = 0; i < pair.Value.Count; i++)
+                    result.Add(pair.Value[i], new QueuePosition { Id = pair.Key, Rank = i });
+            }
+            foreach (var pair in entries)
+            {
+                // Entering cars commit on the next tick. Within a phase the holding loop
+                // visits _trafficCars in insertion order, which this list preserves.
+                int rank = 0;
+                foreach (var state in new[] { TrafficState.EnteringGarage, TrafficState.WaitingForGarageEntry })
+                    foreach (var car in pair.Value)
+                        if (car.State == state)
+                            result.Add(car, new QueuePosition { Id = pair.Key, Rank = rank++ });
+            }
+            foreach (var pair in junctions)
+            {
+                pair.Value.Sort(CompareRequests);
+                for (int i = 0; i < pair.Value.Count; i++)
+                    result.Add(pair.Value[i].Car, new QueuePosition { Id = pair.Key, Rank = i });
+            }
+            return result;
         }
 
         public int GetReservationCount(int garageId)

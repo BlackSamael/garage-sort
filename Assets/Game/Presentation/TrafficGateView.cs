@@ -15,7 +15,7 @@ namespace GarageSort.Presentation
         {
             GateId = id;
             _unlock = unlock;
-            transform.position = (from+to)/2;
+            transform.position = Vector2.Lerp(from, to, 0.08f);
             transform.up = to-from;
             float length = art.Theme.RoadWidth+0.45f;
             var shadow = art.Shape(transform, "Base shadow", Vector2.one * 0.62f,

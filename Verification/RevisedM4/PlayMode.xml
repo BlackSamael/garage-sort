@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:42Z" duration="7.7003927">
+  <test-suite type="TestSuite" id="1020" name="Garage Sort" fullname="Garage Sort" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:42Z" duration="7.700393" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1013" name="GarageSort.PlayModeTests.dll" fullname="D:/Unity Projects/Assignments/AiroClip/garage-sort/Library/ScriptAssemblies/GarageSort.PlayModeTests.dll" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:42Z" duration="7.680574" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="19816" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1014" name="GarageSort" fullname="GarageSort" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:42Z" duration="7.674621" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1015" name="Presentation" fullname="GarageSort.Presentation" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:42Z" duration="7.668977" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1016" name="Tests" fullname="GarageSort.Presentation.Tests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:42Z" duration="7.662608" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="GameplayPresentationTests" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:41Z" duration="6.945248" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1008" name="BlockedJunctionRendersAtTheEndOfItsActualLane" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.BlockedJunctionRendersAtTheEndOfItsActualLane" methodname="BlockedJunctionRendersAtTheEndOfItsActualLane" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="2083038966" result="Passed" start-time="2026-12-25 07:13:34Z" end-time="2026-12-25 07:13:35Z" duration="0.660823" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="CompletionRequiresSessionWinAndAuthoredGoals" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.CompletionRequiresSessionWinAndAuthoredGoals" methodname="CompletionRequiresSessionWinAndAuthoredGoals" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="1298401299" result="Passed" start-time="2026-12-25 07:13:35Z" end-time="2026-12-25 07:13:36Z" duration="1.258866" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="EachProductionLevelHasOneStableViewPerCar" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.EachProductionLevelHasOneStableViewPerCar" methodname="EachProductionLevelHasOneStableViewPerCar" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="113974491" result="Passed" start-time="2026-12-25 07:13:36Z" end-time="2026-12-25 07:13:37Z" duration="0.613292" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="GateAndAdmissionViewsFollowSessionAndLevelSwitchDisposesViews" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.GateAndAdmissionViewsFollowSessionAndLevelSwitchDisposesViews" methodname="GateAndAdmissionViewsFollowSessionAndLevelSwitchDisposesViews" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="149162894" result="Passed" start-time="2026-12-25 07:13:37Z" end-time="2026-12-25 07:13:38Z" duration="1.054537" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="ParkedCarAndGarageHitsReleaseTheSameBatchAndUiIsIgnored" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.ParkedCarAndGarageHitsReleaseTheSameBatchAndUiIsIgnored" methodname="ParkedCarAndGarageHitsReleaseTheSameBatchAndUiIsIgnored" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="1348459995" result="Passed" start-time="2026-12-25 07:13:38Z" end-time="2026-12-25 07:13:38Z" duration="0.501326" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="RoadHitsAndCompletedGaragesDoNotRelease" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.RoadHitsAndCompletedGaragesDoNotRelease" methodname="RoadHitsAndCompletedGaragesDoNotRelease" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="1361165397" result="Passed" start-time="2026-12-25 07:13:38Z" end-time="2026-12-25 07:13:39Z" duration="0.922209" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="SnapshotPosesTrackRoadWaitingAndCommittedAdmission" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.SnapshotPosesTrackRoadWaitingAndCommittedAdmission" methodname="SnapshotPosesTrackRoadWaitingAndCommittedAdmission" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="872552947" result="Passed" start-time="2026-12-25 07:13:39Z" end-time="2026-12-25 07:13:40Z" duration="0.599125" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="TrafficMovesWithoutChangingIdentityAndRestartClearsIt" fullname="GarageSort.Presentation.Tests.GameplayPresentationTests.TrafficMovesWithoutChangingIdentityAndRestartClearsIt" methodname="TrafficMovesWithoutChangingIdentityAndRestartClearsIt" classname="GarageSort.Presentation.Tests.GameplayPresentationTests" runstate="Runnable" seed="1045144480" result="Passed" start-time="2026-12-25 07:13:40Z" end-time="2026-12-25 07:13:41Z" duration="1.310227" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1010" name="VisualPolishTests" fullname="GarageSort.Presentation.Tests.VisualPolishTests" classname="GarageSort.Presentation.Tests.VisualPolishTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-25 07:13:41Z" end-time="2026-12-25 07:13:42Z" duration="0.710252" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1011" name="DynamicBaysPreserveOrderOrientationAndCompletedColor" fullname="GarageSort.Presentation.Tests.VisualPolishTests.DynamicBaysPreserveOrderOrientationAndCompletedColor" methodname="DynamicBaysPreserveOrderOrientationAndCompletedColor" classname="GarageSort.Presentation.Tests.VisualPolishTests" runstate="Runnable" seed="355371805" result="Passed" start-time="2026-12-25 07:13:41Z" end-time="2026-12-25 07:13:41Z" duration="0.106165" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1012" name="RoadSurfacesCoverEveryAuthoredSegmentAndGarageOpening" fullname="GarageSort.Presentation.Tests.VisualPolishTests.RoadSurfacesCoverEveryAuthoredSegmentAndGarageOpening" methodname="RoadSurfacesCoverEveryAuthoredSegmentAndGarageOpening" classname="GarageSort.Presentation.Tests.VisualPolishTests" runstate="Runnable" seed="1682282819" result="Passed" start-time="2026-12-25 07:13:41Z" end-time="2026-12-25 07:13:42Z" duration="0.593603" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: Logs/RevisedM4.PlayMode.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

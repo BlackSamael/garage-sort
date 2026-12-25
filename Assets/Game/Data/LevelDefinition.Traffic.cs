@@ -12,6 +12,8 @@ namespace GarageSort.Data
         [SerializeField] private int _length;
         [SerializeField] private int _capacity;
         [SerializeField] private int _incomingPriority;
+        public int SegmentId => _segmentId;
+        public int Length => _length;
         internal TrafficSegmentSettings ToRuntime() =>
             new TrafficSegmentSettings(_segmentId, _length, _capacity, _incomingPriority);
     }
@@ -28,6 +30,9 @@ namespace GarageSort.Data
         [SerializeField] private int _garageEntryCapacity;
         [SerializeField] private int _gateHoldingCapacity;
 
+        public IReadOnlyList<LevelTrafficSegmentData> Segments => Array.AsReadOnly(_segments ?? Array.Empty<LevelTrafficSegmentData>());
+        public int EndClearance => _endClearance;
+        public int Headway => _headway;
         internal TrafficConfiguration ToRuntime()
         {
             var segments = new List<TrafficSegmentSettings>();
@@ -79,6 +84,8 @@ namespace GarageSort.Data
         [SerializeField] private LevelTrafficSettings _traffic;
         [SerializeField] private LevelCirculationData[] _circulation = Array.Empty<LevelCirculationData>();
         [SerializeField] private LevelWinningTap[] _winningTaps = Array.Empty<LevelWinningTap>();
+
+        public LevelTrafficSettings Traffic => _traffic;
 
         public IReadOnlyList<LevelCirculationData> Circulation =>
             Array.AsReadOnly(_circulation ?? Array.Empty<LevelCirculationData>());

@@ -32,14 +32,31 @@ namespace GarageSort.Presentation
         private Rect _safeArea;
         private RectTransform _hudSafeRoot;
         public GarageSortVisualTheme Theme => _theme;
-        private GarageReleaseService _releaseService;
+        [SerializeField, Min(0.01f)] private float _tickDuration = 0.12f;
+        [SerializeField, Min(1)] private int _maxTicksPerFrame = 8;
+        private GameplaySession _session;
+        private TrafficVisualMapper _visualMapper;
+        private Dictionary<int, TrafficPose> _previousPoses, _currentPoses;
+        private float _accumulator;
+        private bool _paused;
+
+        public GameplaySession Session => _session;
+        public bool IsPaused => _paused;
+        public bool IsCompletionDisplayed { get; private set; }
+        public CarView GetCarView(int id) => _carViews.TryGetValue(id, out var view) ? view : null;
+        public void SetPaused(bool paused)
+        {
+            _paused = paused;
+            _accumulator = 0f;
+            _previousPoses = _currentPoses;
+            RenderTraffic(1f);
+        }
         private LevelDefinition _currentLevel;
         private Text _statusText;
         private int _currentLevelIndex;
         private string _feedback;
         private float _feedbackExpiresAt;
 
-        public GarageReleaseService ReleaseService => _releaseService;
         public LevelDefinition CurrentLevel => _currentLevel;
         public string StatusMessage => _statusText == null ? string.Empty : _statusText.text;
 
@@ -48,7 +65,7 @@ namespace GarageSort.Presentation
         {
             if (_levels == null || levelIndex < 0 || levelIndex >= _levels.Length) return false;
             LoadLevel(levelIndex);
-            return _releaseService != null;
+            return _session != null;
         }
 
         /// <summary>Routes a garage selection through the same handler used by pointer input.</summary>
@@ -83,10 +100,6 @@ namespace GarageSort.Presentation
             LoadLevel(Mathf.Clamp(_startingLevelIndex, 0, _levels.Length - 1));
         }
 
-        private void OnDisable()
-        {
-            RefreshBoard();
-        }
 
         private void OnDestroy()
         {
@@ -104,23 +117,59 @@ namespace GarageSort.Presentation
                 UpdateHud();
             }
 
-            if (_releaseService == null) return;
-            if (!TryGetPointerPress(out var screenPosition, out var pointerId)) return;
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId)) return;
+            if (_session == null) return;
+            if (TryGetPointerPress(out var screenPosition, out var pointerId))
+                HandleWorldPress(screenPosition, EventSystem.current != null &&
+                    EventSystem.current.IsPointerOverGameObject(pointerId));
 
+            if (!_paused)
+            {
+                float duration = Mathf.Max(0.01f, _tickDuration);
+                int budget = Mathf.Max(1, _maxTicksPerFrame);
+                // Bound work and discard excess wall time after a long stall. Logical ticks are never skipped.
+                _accumulator = Mathf.Min(_accumulator + Time.unscaledDeltaTime, duration * budget);
+                int ticks = 0;
+                while (_accumulator >= duration && ticks++ < budget)
+                {
+                    _previousPoses = _currentPoses;
+                    var result = _session.AdvanceTicks(1);
+                    if (!result.IsSuccess)
+                    {
+                        _paused = true;
+                        SetFeedback("Traffic error: " + result.Error.Message, 60f);
+                        Debug.LogError(result.Error.Message, this);
+                        break;
+                    }
+                    _accumulator -= duration;
+                    RefreshBoard();
+                }
+                RenderTraffic(_accumulator / duration);
+            }
+        }
+
+        /// <summary>Shared pointer hit path. UI and road hits never issue a gameplay command.</summary>
+        public void HandleWorldPress(Vector2 screenPosition, bool overUi)
+        {
+            if (_session == null || _paused || overUi || _camera == null) return;
             var world = _camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y,
                 Mathf.Abs(_camera.transform.position.z)));
-            var hit = Physics2D.OverlapPoint(world);
-            if (hit != null && _garagesByCollider.TryGetValue(hit, out var garage))
-            {
-                HandleGarageClick(garage.GarageId);
-            }
+            var hits = Physics2D.OverlapPointAll(world);
+            foreach (var hit in hits)
+                if (_garagesByCollider.TryGetValue(hit, out var garage))
+                {
+                    HandleGarageClick(garage.GarageId);
+                    return;
+                }
         }
 
         private void LoadLevel(int levelIndex)
         {
             DestroyBoardObjects();
-            _releaseService = null;
+            _session = null;
+            _visualMapper = null;
+            _previousPoses = _currentPoses = null;
+            _accumulator = 0f;
+            _paused = false;
             _currentLevelIndex = levelIndex;
             _currentLevel = _levels[levelIndex];
             _feedback = null;
@@ -132,7 +181,7 @@ namespace GarageSort.Presentation
                 return;
             }
 
-            var boardResult = _currentLevel.BuildRuntimeBoard();
+            var boardResult = GameplaySession.Create(_currentLevel);
             if (!boardResult.IsSuccess)
             {
                 SetFeedback("Level data error: " + boardResult.Error.Message, 60f);
@@ -140,7 +189,7 @@ namespace GarageSort.Presentation
                 return;
             }
 
-            _releaseService = new GarageReleaseService(boardResult.Value);
+            _session = boardResult.Value;
             _nodePositions.Clear();
             var aspect = _camera.aspect > 0.01f ? _camera.aspect : 1.6f;
             var layout = GraphLayout.Create(_currentLevel, aspect, _theme.ShortBoardHeight);
@@ -155,7 +204,10 @@ namespace GarageSort.Presentation
             _roadSurface.Build(_art);
             BuildTrafficGates();
             FitCameraToBoard();
+            _visualMapper = new TrafficVisualMapper(_currentLevel, _garageViews, _roadSegmentViews);
             RefreshBoard();
+            _previousPoses = _currentPoses;
+            RenderTraffic(1f);
         }
 
         private void BuildRoadGraph()
@@ -268,25 +320,26 @@ namespace GarageSort.Presentation
 
         private void HandleGarageClick(int garageId)
         {
-            if (_releaseService == null) return;
-            var result = _releaseService.ReleaseBatch(garageId);
-            if (!result.IsSuccess)
-            {
-                SetFeedback(result.Error.Message);
-                RefreshBoard();
-                _statusText.color = _theme.Invalid;
-                return;
-            }
-
-            SetFeedback("Released " + result.Value.Cars.Count + " car(s) from Garage " + garageId + ".");
+            if (_session == null || _paused) return;
+            var result = _session.TapGarage(garageId);
+            if (!result.IsSuccess) return;
+            _previousPoses = _currentPoses;
             RefreshBoard();
+            RenderTraffic(0f);
+            SetFeedback("Released " + result.Value.Cars.Count + " car(s) from Garage " + garageId + ".");
         }
+
         private void RestartLevel()
         {
-            if (_releaseService == null) return;
-            _releaseService.Restart();
-            SetFeedback("Level restarted from its authored initial state.");
+            if (_session == null) return;
+            _session.Restart();
+            _accumulator = 0f;
+            _paused = false;
+            _previousPoses = _currentPoses = null;
             RefreshBoard();
+            _previousPoses = _currentPoses;
+            RenderTraffic(1f);
+            SetFeedback("Level restarted from its authored initial state.");
         }
 
         private void ChangeLevel(int direction)
@@ -298,27 +351,63 @@ namespace GarageSort.Presentation
 
         private void RefreshBoard()
         {
-            if (_releaseService == null || _boardRoot == null) return;
-            var board = _releaseService.Board;
-            var garages = board.GetGarages();
+            if (_session == null || _boardRoot == null || _visualMapper == null) return;
+            var garages = _session.GetGarages();
+            var traffic = _session.GetTrafficCars();
             var liveCarIds = new HashSet<int>();
-            for (var garageIndex = 0; garageIndex < garages.Count; garageIndex++)
+            foreach (var snapshot in garages)
             {
-                var snapshot = garages[garageIndex];
-                for (var carIndex = 0; carIndex < snapshot.Cars.Count; carIndex++)
-                    liveCarIds.Add(snapshot.Cars[carIndex].Id);
-                _garageViews[snapshot.GarageId].Refresh(snapshot, GetCarView);
+                _garageViews[snapshot.GarageId].Refresh(snapshot, GetCarView, false);
+                foreach (var car in snapshot.Cars) { liveCarIds.Add(car.Id); GetCarView(car); }
             }
-
-            RemoveStaleCarViews(liveCarIds);
-            for (var i = 0; i < _currentLevel.TrafficGates.Count; i++)
+            foreach (var car in traffic)
             {
-                var gateId = _currentLevel.TrafficGates[i].GateId;
-                var gateState = board.IsTrafficGateOpen(gateId);
-                if (gateState.IsSuccess) _gateViews[gateId].SetOpen(gateState.Value);
+                liveCarIds.Add(car.Release.Car.Id);
+                GetCarView(car.Release.Car);
+            }
+            RemoveStaleCarViews(liveCarIds);
+            _currentPoses = _visualMapper.Capture(garages, traffic);
+            foreach (var gate in _currentLevel.TrafficGates)
+            {
+                var state = _session.IsTrafficGateOpen(gate.GateId);
+                if (state.IsSuccess) _gateViews[gate.GateId].SetOpen(state.Value);
             }
             UpdateHud();
         }
+
+        private void RenderTraffic(float alpha)
+        {
+            if (_currentPoses == null || _visualMapper == null) return;
+            alpha = Mathf.Clamp01(alpha);
+            foreach (var pair in _currentPoses)
+            {
+                var to = pair.Value;
+                var from = _previousPoses != null && _previousPoses.TryGetValue(pair.Key, out var old) ? old : to;
+                var view = _carViews[pair.Key];
+                var parent = to.Parent != null ? to.Parent.transform : _boardRoot.transform;
+                if (view.transform.parent != parent) view.transform.SetParent(parent, true);
+                Vector2 position = _visualMapper.Interpolate(from, to, alpha);
+                Vector2 direction = Vector2.Lerp(from.Direction, to.Direction, alpha);
+                if (direction.sqrMagnitude < 0.001f) direction = to.Direction;
+                view.transform.position = new Vector3(position.x, position.y, 0);
+                view.transform.up = direction;
+                view.SetMoving(to.Parent == null, to.Scale);
+            }
+        }
+
+        public bool GoalsSatisfied()
+        {
+            if (_session == null || !_session.IsWon || _currentLevel == null) return false;
+            foreach (var goal in _currentLevel.Goals)
+            {
+                var garage = _session.GetGarage(goal.GarageId);
+                if (!garage.IsSuccess || garage.Value.State != GarageState.Completed ||
+                    garage.Value.AssignedColor != goal.Color || garage.Value.Cars.Count != goal.Capacity)
+                    return false;
+            }
+            return true;
+        }
+
         private CarView GetCarView(Car car)
         {
             if (_carViews.TryGetValue(car.Id, out var existing)) return existing;
@@ -355,14 +444,15 @@ namespace GarageSort.Presentation
             var title = _currentLevel == null
                 ? "GARAGE SORT"
                 : "LEVEL " + (_currentLevelIndex + 1) + "  •  " + _currentLevel.DisplayName;
-            if (_releaseService == null)
+            if (_session == null)
             {
                 _statusText.text = title + "\n" + (_feedback ?? "Select a level to begin.");
                 return;
             }
 
+            IsCompletionDisplayed = GoalsSatisfied();
             string status;
-            if (_releaseService.Board.IsWon)
+            if (IsCompletionDisplayed)
             {
                 status = "LEVEL COMPLETE — every car is in a completed garage.";
             }
@@ -544,6 +634,7 @@ namespace GarageSort.Presentation
                 Destroy(_boardRoot);
             }
             _boardRoot = null;
+            IsCompletionDisplayed = false;
             _nodePositions.Clear();
             _roadSegmentViews.Clear();
             _garageViews.Clear();

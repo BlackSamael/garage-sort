@@ -188,7 +188,8 @@ namespace GarageSort.Domain.Tests
         }
 
         private static BoardState JunctionBoard(bool blockSecond = false, int destinationCapacity = 1,
-            int entryCapacity = 4, bool sameColor = false, bool admit = true, int junctionZone = 2)
+            int entryCapacity = 4, bool sameColor = false, bool admit = true, int junctionZone = 2,
+            bool blockThird = false)
         {
             var garages = new[] {
                 Garage(1, 2, GarageState.Filling, CarColor.Red, Red(1)),
@@ -198,7 +199,7 @@ namespace GarageSort.Domain.Tests
             };
             var segments = new[] {
                 new RoadSegment(11, 1, 2), new RoadSegment(12, 2, 3, blockSecond),
-                new RoadSegment(13, 3, 4), new RoadSegment(14, 4, 1), new RoadSegment(15, 1, 3)
+                new RoadSegment(13, 3, 4, blockThird), new RoadSegment(14, 4, 1), new RoadSegment(15, 1, 3)
             };
             var graph = RoadGraph.Create(Enumerable.Range(1, 4).Select(i => new RoadNode(i)), segments).Value;
             var roads = RoadNetwork.Create(graph, new[] {
@@ -247,6 +248,83 @@ namespace GarageSort.Domain.Tests
             Assert.That(car.Progress, Is.EqualTo(7));
             Assert.That(car.State, Is.EqualTo(TrafficState.WaitingAtJunction));
             Ownership(board, 1, 5);
+        }
+
+        [Test]
+        public void JunctionRanksReflectArbitrationPriorityAndRemainStable()
+        {
+            var board = JunctionBoard(admit: false, blockThird: true);
+            board.ReleaseBatch(1);
+            board.ReleaseBatch(5);
+            Tick(board, 40);
+            for (int i = 0; i < 5; i++)
+            {
+                var waiting = board.GetTrafficCars().Where(c => c.State == TrafficState.WaitingAtJunction)
+                    .OrderBy(c => c.WaitingQueueRank).ToArray();
+                Assert.That(waiting.Select(c => c.Release.Car.Id), Is.EqualTo(new[] { 5, 1 }));
+                Assert.That(waiting.Select(c => c.WaitingQueueId), Is.All.EqualTo(3));
+                Assert.That(waiting.Select(c => c.WaitingQueueRank), Is.EqualTo(new int?[] { 0, 1 }));
+                Tick(board);
+            }
+        }
+
+        [Test]
+        public void GateRanksAndResumptionFollowArrivalRatherThanReleaseSequence()
+        {
+            var board = Create(new[] {
+                Garage(1, 3, GarageState.MixedSource, null, Blue(1), new Car(11, CarColor.Green)),
+                Garage(2, 3, GarageState.MixedSource, null, Blue(2), new Car(22, CarColor.Green)),
+                Garage(101, 2, GarageState.Filling, CarColor.Red, Red(101)),
+                Garage(3, 2, GarageState.Filling, CarColor.Red, Red(103))
+            }, new[] { 1, 2, 1, 4 }, gate: true, gateCapacity: 2);
+            board.ReleaseBatch(1);
+            board.ReleaseBatch(2);
+            for (int i = 0; i < 60 && board.GetTrafficCars().Count(c => c.GateId == 501) < 2; i++) Tick(board);
+            Assert.That(board.GetTrafficCars().Count(c => c.GateId == 501), Is.EqualTo(2), State(board));
+            for (int i = 0; i < 4; i++)
+            {
+                var queue = board.GetTrafficCars().Where(c => c.GateId == 501)
+                    .OrderBy(c => c.WaitingQueueRank).ToArray();
+                Assert.That(queue.Select(c => c.Release.Car.Id), Is.EqualTo(new[] { 2, 1 }));
+                Assert.That(queue.Select(c => c.WaitingQueueRank), Is.EqualTo(new int?[] { 0, 1 }));
+                Tick(board);
+            }
+            board.ReleaseBatch(3);
+            Until(board, () => board.IsTrafficGateOpen(501).Value);
+            var crossed = new List<int>();
+            for (int i = 0; i < 40 && crossed.Count < 2; i++)
+            {
+                Tick(board);
+                foreach (var car in board.GetTrafficCars().Where(c => c.SegmentId == 13))
+                    if ((car.Release.Car.Id == 1 || car.Release.Car.Id == 2) && !crossed.Contains(car.Release.Car.Id))
+                        crossed.Add(car.Release.Car.Id);
+            }
+            Assert.That(crossed, Is.EqualTo(new[] { 2, 1 }));
+        }
+
+        [Test]
+        public void EntryRanksPredictCommitOrderAcrossHoldingPhases()
+        {
+            var board = JunctionBoard(destinationCapacity: 2, sameColor: true);
+            board.ReleaseBatch(1);
+            Tick(board, 7);
+            board.ReleaseBatch(5);
+            bool sawMultiple = false;
+            for (int i = 0; i < 60; i++)
+            {
+                var entries = board.GetTrafficCars().Where(c => c.DestinationGarageId == 2)
+                    .OrderBy(c => c.WaitingQueueRank).ToArray();
+                sawMultiple |= entries.Length > 1;
+                Assert.That(entries.Select(c => c.WaitingQueueRank),
+                    Is.EqualTo(Enumerable.Range(0, entries.Length).Select(n => (int?)n)));
+                var committing = entries.Where(c => c.State == TrafficState.EnteringGarage)
+                    .Select(c => c.Release.Car.Id).ToArray();
+                var before = board.GetGarage(2).Value.Cars.Count;
+                Tick(board);
+                Assert.That(board.GetGarage(2).Value.Cars.Skip(before).Select(c => c.Id), Is.EqualTo(committing));
+            }
+            Assert.That(sawMultiple, Is.True);
+            Assert.That(board.GetGarage(2).Value.Cars.Count, Is.EqualTo(2));
         }
 
         [Test]
