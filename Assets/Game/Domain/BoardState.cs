@@ -82,6 +82,34 @@ namespace GarageSort.Domain
             }
         }
 
+        /// <summary>
+        /// A quiescent board cannot progress if no release is legal. With no traffic,
+        /// advancing a tick cannot change any garage, reservation, gate or queue.
+        /// Circulating traffic is deliberately never classified as a loss here.
+        /// </summary>
+        public bool IsLost => _isLost;
+
+        private bool _isLost;
+
+        private bool IsQuiescentAndUnplayable()
+        {
+            if (IsWon || _trafficStaging.Count != 0 || _trafficCars.Count != 0) return false;
+            foreach (int id in _garageOrder)
+                if (CanReleaseBatch(id)) return false;
+            return true;
+        }
+
+        private bool CanReleaseBatch(int garageId)
+        {
+            var garage = _garagesById[garageId];
+            var count = garage.GetExitColorBatchCount();
+            if (!count.IsSuccess) return false;
+            int staged = 0;
+            foreach (var car in _trafficStaging)
+                if (car.SourceGarageId == garageId) staged++;
+            return count.Value <= garage.ReleaseStagingCapacity - staged;
+        }
+
         /// <summary>Creates and validates a fresh board from garage configurations.</summary>
         public static DomainResult<BoardState> Create(IEnumerable<GarageConfiguration> configurations) =>
             Create(configurations, null);
@@ -230,7 +258,9 @@ namespace GarageSort.Domain
                 return DomainResult.Failure(DomainErrorCode.GarageFull,
                     $"Garage {garageId} has traffic reservations. Use traffic admission to consume them.");
 
-            return garage.TryReceive(incomingCar);
+            var result = garage.TryReceive(incomingCar);
+            if (result.IsSuccess) _isLost = false;
+            return result;
         }
 
         /// <summary>

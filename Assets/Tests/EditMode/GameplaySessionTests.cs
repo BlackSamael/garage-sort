@@ -150,6 +150,35 @@ namespace GarageSort.Domain.Tests
         }
 
         [Test]
+        public void QuiescentUnplayableBoardLosesOnceAndRestartClearsOutcome()
+        {
+            var session = Create(new SmallStagingLevel());
+            var events = new List<GameOutcome>();
+            session.OutcomeChanged += events.Add;
+            Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Playing));
+            Assert.That(session.TapGarage(1).IsSuccess, Is.False);
+            session.AdvanceTicks(1);
+            Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Lost));
+            session.AdvanceTicks(5);
+            Assert.That(events, Is.EqualTo(new[] { GameOutcome.Lost }));
+            session.Restart();
+            Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Playing));
+            Assert.That(events, Is.EqualTo(new[] { GameOutcome.Lost, GameOutcome.Playing }));
+        }
+
+        [Test]
+        public void CirculatingCarsNeverTriggerQuiescentLoss()
+        {
+            var session = Create(Load(1));
+            Assert.That(session.TapGarage(3).IsSuccess, Is.True);
+            for (int i = 0; i < 100; i++)
+            {
+                session.AdvanceTicks(1);
+                Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Playing));
+            }
+        }
+
+        [Test]
         public void LevelThreeGarageFiveWaitsAtGateAndResumesInOrder()
         {
             var level = Load(3);

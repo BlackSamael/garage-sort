@@ -39,6 +39,8 @@ namespace GarageSort.Presentation
         private Dictionary<int, TrafficPose> _previousPoses, _currentPoses;
         private float _accumulator;
         private bool _paused;
+        private GameObject _resultOverlay;
+        private GameOutcome _displayedOutcome;
 
         public GameplaySession Session => _session;
         public bool IsPaused => _paused;
@@ -118,18 +120,23 @@ namespace GarageSort.Presentation
             }
 
             if (_session == null) return;
+            if (_session.Outcome != _displayedOutcome)
+            {
+                RefreshBoard();
+                RenderTraffic(1f);
+            }
             if (TryGetPointerPress(out var screenPosition, out var pointerId))
                 HandleWorldPress(screenPosition, EventSystem.current != null &&
                     EventSystem.current.IsPointerOverGameObject(pointerId));
 
-            if (!_paused)
+            if (!_paused && _session.Outcome == GameOutcome.Playing)
             {
                 float duration = Mathf.Max(0.01f, _tickDuration);
                 int budget = Mathf.Max(1, _maxTicksPerFrame);
                 // Bound work and discard excess wall time after a long stall. Logical ticks are never skipped.
                 _accumulator = Mathf.Min(_accumulator + Time.unscaledDeltaTime, duration * budget);
                 int ticks = 0;
-                while (_accumulator >= duration && ticks++ < budget)
+                while (_session.Outcome == GameOutcome.Playing && _accumulator >= duration && ticks++ < budget)
                 {
                     _previousPoses = _currentPoses;
                     var result = _session.AdvanceTicks(1);
@@ -150,7 +157,7 @@ namespace GarageSort.Presentation
         /// <summary>Shared pointer hit path. UI and road hits never issue a gameplay command.</summary>
         public void HandleWorldPress(Vector2 screenPosition, bool overUi)
         {
-            if (_session == null || _paused || overUi || _camera == null) return;
+            if (_session == null || _paused || _session.Outcome != GameOutcome.Playing || overUi || _camera == null) return;
             var world = _camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y,
                 Mathf.Abs(_camera.transform.position.z)));
             var hits = Physics2D.OverlapPointAll(world);
@@ -164,6 +171,7 @@ namespace GarageSort.Presentation
 
         private void LoadLevel(int levelIndex)
         {
+            ClearResultOverlay();
             DestroyBoardObjects();
             _session = null;
             _visualMapper = null;
@@ -320,7 +328,7 @@ namespace GarageSort.Presentation
 
         private void HandleGarageClick(int garageId)
         {
-            if (_session == null || _paused) return;
+            if (_session == null || _paused || _session.Outcome != GameOutcome.Playing) return;
             var result = _session.TapGarage(garageId);
             if (!result.IsSuccess) return;
             _previousPoses = _currentPoses;
@@ -332,6 +340,7 @@ namespace GarageSort.Presentation
         private void RestartLevel()
         {
             if (_session == null) return;
+            ClearResultOverlay();
             _session.Restart();
             _accumulator = 0f;
             _paused = false;
@@ -397,25 +406,70 @@ namespace GarageSort.Presentation
 
         public bool GoalsSatisfied()
         {
-            if (_session == null || !_session.IsWon || _currentLevel == null) return false;
-            // Garage admission assigns colors dynamically. A different completed color
-            // permutation is also a win when every authored color quota is satisfied.
-            var completedColors = new HashSet<CarColor>();
-            foreach (var garage in _session.GetGarages())
+            // Level validation checks quotas against the initial inventory. Cars retain
+            // their colors and ownership, so a fully completed board satisfies them.
+            return _session != null && _session.Outcome == GameOutcome.Won;
+        }
+
+        public bool NextCompletedLevel() => _session != null && _session.Outcome == GameOutcome.Won &&
+            _currentLevelIndex + 1 < _levels.Length && SelectLevel(_currentLevelIndex + 1);
+
+        private void ClearResultOverlay()
+        {
+            if (_resultOverlay != null)
             {
-                if (garage.State != GarageState.Completed || !garage.AssignedColor.HasValue ||
-                    !completedColors.Add(garage.AssignedColor.Value))
-                    return false;
-                bool matchesGoal = false;
-                foreach (var goal in _currentLevel.Goals)
-                    if (goal.Color == garage.AssignedColor.Value && goal.Capacity == garage.Cars.Count)
-                    {
-                        matchesGoal = true;
-                        break;
-                    }
-                if (!matchesGoal) return false;
+                _resultOverlay.SetActive(false);
+                Destroy(_resultOverlay);
             }
-            return true;
+            _resultOverlay = null;
+            _displayedOutcome = GameOutcome.Playing;
+        }
+
+        private void ShowResult(GameOutcome outcome)
+        {
+            if (outcome == _displayedOutcome) return;
+            ClearResultOverlay();
+            if (outcome == GameOutcome.Playing || !_hudSafeRoot) return;
+            _displayedOutcome = outcome;
+            var shade = CreatePanel(_hudSafeRoot, "Level result", new Color(0.08f, 0.12f, 0.19f, 0.82f));
+            _resultOverlay = shade.gameObject;
+            SetAnchors(shade, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f));
+            shade.offsetMin = shade.offsetMax = Vector2.zero;
+            var card = CreatePanel(shade, "Result card", _theme.Panel);
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
+            card.sizeDelta = new Vector2(720, 490);
+            card.anchoredPosition = Vector2.zero;
+            var title = CreateText(card, "Result title", 46, FontStyle.Bold, TextAnchor.MiddleCenter);
+            title.rectTransform.anchorMin = new Vector2(0.04f, 0.53f);
+            title.rectTransform.anchorMax = new Vector2(0.96f, 0.94f);
+            title.rectTransform.offsetMin = title.rectTransform.offsetMax = Vector2.zero;
+            bool final = outcome == GameOutcome.Won && _currentLevelIndex == _levels.Length - 1;
+            title.color = _theme.PrimaryText;
+            title.text = outcome == GameOutcome.Lost ? "Level stuck\nNo moves remain" :
+                final ? "All levels complete!" : "Level complete!";
+            CreateButton(card, "Restart result", "RESTART", new Vector2(-165, -340), new Vector2(290, 72), RestartLevel);
+            CreateButton(card, "Continue result", outcome == GameOutcome.Won && !final ? "NEXT LEVEL" : "LEVEL SELECT",
+                new Vector2(165, -340), new Vector2(290, 72), () =>
+                {
+                    if (outcome == GameOutcome.Won && !final) NextCompletedLevel();
+                    else ShowLevelSelection();
+                });
+        }
+
+        private void ShowLevelSelection()
+        {
+            ClearResultOverlay();
+            var shade = CreatePanel(_hudSafeRoot, "Level selection", new Color(0.08f, 0.12f, 0.19f, 0.9f));
+            _resultOverlay = shade.gameObject;
+            _displayedOutcome = _session.Outcome;
+            SetAnchors(shade, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f));
+            shade.offsetMin = shade.offsetMax = Vector2.zero;
+            for (int i = 0; i < _levels.Length; i++)
+            {
+                int index = i;
+                CreateButton(shade, "Select level " + (i + 1), "LEVEL " + (i + 1),
+                    new Vector2(0, -260 - i * 88), new Vector2(300, 72), () => SelectLevel(index));
+            }
         }
 
         private CarView GetCarView(Car car)
@@ -461,6 +515,7 @@ namespace GarageSort.Presentation
             }
 
             IsCompletionDisplayed = GoalsSatisfied();
+            ShowResult(_session.Outcome);
             string status;
             if (IsCompletionDisplayed)
             {

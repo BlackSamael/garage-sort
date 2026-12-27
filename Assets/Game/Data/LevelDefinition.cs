@@ -72,8 +72,13 @@ namespace GarageSort.Data
     public sealed class LevelRoadNodeData
     {
         [SerializeField] private int _id;
+        [SerializeField] private bool _hasPosition;
+        [SerializeField] private Vector2 _position;
         public LevelRoadNodeData(int id) { _id = id; }
+        public LevelRoadNodeData(int id, Vector2 position) { _id = id; _position = position; _hasPosition = true; }
         public int Id => _id;
+        public bool HasPosition => _hasPosition;
+        public Vector2 Position => _position;
         internal RoadNode ToRuntime() => new RoadNode(_id);
     }
 
@@ -268,13 +273,25 @@ namespace GarageSort.Data
             }
 
             var nodeObjects = new List<RoadNode>(_roadNodes.Length);
+            var positions = new HashSet<Vector2>();
+            bool anyPosition = false;
             for (var i = 0; i < _roadNodes.Length; i++)
             {
                 if (_roadNodes[i] == null) return Invalid(DomainErrorCode.InvalidRoadConfiguration, "Road graph contains a null node entry.");
                 if (_roadNodes[i].Id <= 0)
                     return Invalid(DomainErrorCode.InvalidRoadConfiguration, $"Road node ID {_roadNodes[i].Id} must be greater than zero.");
+                var node = _roadNodes[i];
+                if (node.HasPosition)
+                {
+                    anyPosition = true;
+                    var p = node.Position;
+                    if (float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsInfinity(p.x) || float.IsInfinity(p.y) || !positions.Add(p))
+                        return Invalid(DomainErrorCode.InvalidRoadConfiguration, $"Road node {node.Id} has a nonfinite or duplicate position.");
+                }
                 nodeObjects.Add(_roadNodes[i].ToRuntime());
             }
+            if (anyPosition && positions.Count != _roadNodes.Length)
+                return Invalid(DomainErrorCode.InvalidRoadConfiguration, "Author positions for every road node or leave all positions automatic.");
 
             var segmentObjects = new List<RoadSegment>(_roadSegments.Length);
             for (var i = 0; i < _roadSegments.Length; i++)

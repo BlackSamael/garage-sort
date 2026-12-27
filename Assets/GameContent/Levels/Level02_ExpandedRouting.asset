@@ -84,15 +84,35 @@ MonoBehaviour:
       _color: 0
   _roadNodes:
   - _id: 1
+    _hasPosition: 1
+    _position: {x: -2.3, y: 9.6}
   - _id: 2
+    _hasPosition: 1
+    _position: {x: -2.3, y: 3.2}
   - _id: 3
+    _hasPosition: 1
+    _position: {x: -2.3, y: -3.2}
   - _id: 4
+    _hasPosition: 1
+    _position: {x: -2.3, y: -9.6}
   - _id: 5
+    _hasPosition: 1
+    _position: {x: 2.3, y: -9.6}
   - _id: 6
+    _hasPosition: 1
+    _position: {x: 2.3, y: -3.2}
   - _id: 7
+    _hasPosition: 1
+    _position: {x: 2.3, y: 3.2}
   - _id: 8
+    _hasPosition: 1
+    _position: {x: 2.3, y: 9.6}
   - _id: 9
+    _hasPosition: 1
+    _position: {x: -2.3, y: 6.4}
   - _id: 10
+    _hasPosition: 1
+    _position: {x: -2.3, y: -6.4}
   _roadSegments:
   - _id: 201
     _fromNodeId: 1

@@ -221,6 +221,9 @@ namespace GarageSort.Domain
                 return DomainResult.Failure(DomainErrorCode.InvalidTrafficConfiguration,
                     "Configure traffic and authored circulation itineraries before advancing.");
 
+            // With no traffic or legal release, a tick is an identity transition on
+            // gameplay state. Observing it twice proves this restricted deadlock.
+            bool quiescentBeforeTick = IsQuiescentAndUnplayable();
             var config = _trafficConfiguration;
             var moves = new Dictionary<TrafficCar, int>();
             var requests = new List<BoundaryRequest>();
@@ -403,6 +406,7 @@ namespace GarageSort.Domain
                 _trafficCars.Remove(car);
             }
             TrafficTick = nextTick;
+            _isLost = quiescentBeforeTick && IsQuiescentAndUnplayable();
             return DomainResult.Success();
         }
 

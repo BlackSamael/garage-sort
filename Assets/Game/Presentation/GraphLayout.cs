@@ -20,28 +20,11 @@ namespace GarageSort.Presentation
             for (var i = 0; i < level.RoadNodes.Count; i++) nodes.Add(level.RoadNodes[i].Id);
             nodes.Sort();
 
-            // The shipped boards bind one garage per stop. Keep bridge endpoints aligned
-            // across the central gap and leave the two extra bends on level 2 unoccupied.
-            if (nodes.Count == 6 && level.RoadSegments.Count == 6)
-                return Rows(nodes, new[] {1,2,3}, new[] {6,5,4}, shortBoardHeight / 4);
-            if (nodes.Count == 10 && level.RoadSegments.Count == 10)
+            if (level.RoadNodes.Count > 0 && level.RoadNodes[0].HasPosition)
             {
-                var loop = Rows(nodes, new[] {1,2,3,4}, new[] {8,7,6,5}, shortBoardHeight / 6);
-                loop[nodes[8]] = (loop[nodes[0]] + loop[nodes[1]]) / 2;
-                loop[nodes[9]] = (loop[nodes[2]] + loop[nodes[3]]) / 2;
-                return loop;
-            }
-            if (nodes.Count == 10 && level.RoadSegments.Count == 14)
-            {
-                var loops = Rows(nodes, new[] {3,2,1,6,7}, new[] {4,5,10,9,8});
-                // Three stops on one side of each loop, two on the other.
-                loops[nodes[0]] = new Vector2(-2.3f,0);
-                loops[nodes[4]] = new Vector2(2.3f,0);
-                loops[nodes[9]] = new Vector2(2.3f,-4.3f);
-                loops[nodes[8]] = new Vector2(2.3f,-8.6f);
-                loops[nodes[7]] = new Vector2(2.3f,-12.9f);
-                loops[nodes[6]] = new Vector2(-2.3f,-12.9f);
-                return loops;
+                var authored = new Dictionary<int, Vector2>(nodes.Count);
+                foreach (var node in level.RoadNodes) authored.Add(node.Id, node.Position);
+                return authored;
             }
 
             var indexById = new Dictionary<int, int>(nodes.Count);
@@ -89,18 +72,6 @@ namespace GarageSort.Presentation
                 result.Add(nodes[i], new Vector2(positions[i].x * xScale, positions[i].y * yScale));
             }
 
-            return result;
-        }
-
-        private static Dictionary<int,Vector2> Rows(List<int> nodes, int[] left, int[] right, float halfSpacing = 2.15f)
-        {
-            var result = new Dictionary<int,Vector2>();
-            for (int i=0; i<left.Length; i++)
-            {
-                float y = (left.Length-1-2*i)*halfSpacing;
-                result[nodes[left[i]-1]] = new Vector2(-2.3f,y);
-                result[nodes[right[i]-1]] = new Vector2(2.3f,y);
-            }
             return result;
         }
 

@@ -68,11 +68,23 @@ MonoBehaviour:
       _color: 2
   _roadNodes:
   - _id: 1
+    _hasPosition: 1
+    _position: {x: -2.3, y: 9.6}
   - _id: 2
+    _hasPosition: 1
+    _position: {x: -2.3, y: 0}
   - _id: 3
+    _hasPosition: 1
+    _position: {x: -2.3, y: -9.6}
   - _id: 4
+    _hasPosition: 1
+    _position: {x: 2.3, y: -9.6}
   - _id: 5
+    _hasPosition: 1
+    _position: {x: 2.3, y: 0}
   - _id: 6
+    _hasPosition: 1
+    _position: {x: 2.3, y: 9.6}
   _roadSegments:
   - _id: 101
     _fromNodeId: 1

@@ -30,6 +30,41 @@ namespace GarageSort.Domain.Tests
         }
 
         [Test]
+        public void ProductionLayoutsAndDifficultyHaveConcreteDifferences()
+        {
+            var levels = LoadLevels();
+            for (int i = 0; i < levels.Length; i++)
+            {
+                Assert.That(levels[i].RoadNodes.All(n => n.HasPosition), Is.True);
+                Assert.That(levels[i].RoadNodes.Select(n => n.Position).Distinct().Count(),
+                    Is.EqualTo(levels[i].RoadNodeCount));
+                if (i == 0) continue;
+                Assert.That(levels[i].ColorCount, Is.GreaterThan(levels[i - 1].ColorCount));
+                Assert.That(levels[i].RoadSegmentCount, Is.GreaterThan(levels[i - 1].RoadSegmentCount));
+                Assert.That(levels[i].WinningTaps.Count, Is.GreaterThan(levels[i - 1].WinningTaps.Count));
+            }
+            Assert.That(levels[2].TrafficGateCount, Is.GreaterThan(0));
+            Assert.That(levels[0].TrafficGateCount + levels[1].TrafficGateCount, Is.Zero);
+        }
+
+        [Test]
+        public void RejectsPartialAndDuplicateAuthoredNodePositions()
+        {
+            var invalid = Object.Instantiate(LoadLevels()[0]);
+            var data = new SerializedObject(invalid);
+            var nodes = data.FindProperty("_roadNodes");
+            nodes.GetArrayElementAtIndex(0).FindPropertyRelative("_hasPosition").boolValue = false;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Assert.That(invalid.BuildRuntimeBoard().IsSuccess, Is.False);
+            nodes.GetArrayElementAtIndex(0).FindPropertyRelative("_hasPosition").boolValue = true;
+            nodes.GetArrayElementAtIndex(0).FindPropertyRelative("_position").vector2Value =
+                nodes.GetArrayElementAtIndex(1).FindPropertyRelative("_position").vector2Value;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Assert.That(invalid.BuildRuntimeBoard().IsSuccess, Is.False);
+            Object.DestroyImmediate(invalid);
+        }
+
+        [Test]
         public void LevelThreeGarageFiveRoutesAllCrossConfiguredGate()
         {
             var level = LoadLevels()[2];
