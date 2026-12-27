@@ -1,3 +1,4 @@
+using System.Linq;
 using GarageSort.Data;
 using NUnit.Framework;
 using UnityEditor;
@@ -14,9 +15,9 @@ namespace GarageSort.Domain.Tests
         {
             var levels = LoadLevels();
             Assert.That(levels.Length, Is.EqualTo(3));
-            AssertLevelShape(levels[0], 3, 12, 6, 6, 30, 0);
-            AssertLevelShape(levels[1], 4, 16, 10, 10, 56, 0);
-            AssertLevelShape(levels[2], 5, 20, 10, 14, 90, 1);
+            AssertLevelShape(levels[0], 3, 12, 6, 6, 6, 0);
+            AssertLevelShape(levels[1], 4, 16, 10, 10, 12, 0);
+            AssertLevelShape(levels[2], 5, 20, 10, 14, 20, 1);
             foreach (var level in levels)
             {
                 var board = level.BuildRuntimeBoard();
@@ -47,21 +48,47 @@ namespace GarageSort.Domain.Tests
         }
 
         [Test]
+        public void RejectsGarageCountDifferentFromActualCarColors()
+        {
+            var invalid = Object.Instantiate(LoadLevels()[0]);
+            var data = new SerializedObject(invalid);
+            var garages = data.FindProperty("_garages");
+            for (int i = 0; i < garages.arraySize; i++)
+            {
+                var cars = garages.GetArrayElementAtIndex(i).FindPropertyRelative("_initialCars");
+                for (int j = 0; j < cars.arraySize; j++)
+                {
+                    var color = cars.GetArrayElementAtIndex(j).FindPropertyRelative("_color");
+                    if (color.enumValueIndex == (int)CarColor.Green)
+                    {
+                        int id = cars.GetArrayElementAtIndex(j).FindPropertyRelative("_id").intValue;
+                        color.enumValueIndex = (int)(id == 5 ? CarColor.Blue : CarColor.Red);
+                    }
+                }
+            }
+            data.ApplyModifiedPropertiesWithoutUndo();
+            var result = invalid.BuildRuntimeBoard();
+            Assert.That(result.IsSuccess, Is.False);
+            Assert.That(result.Error.Message, Does.Contain("one garage per distinct car color"));
+            Object.DestroyImmediate(invalid);
+        }
+
+        [Test]
         public void LevelDefinitionRejectsInvalidInitialAssignedColorCapacityAndIdentifiers()
         {
             var source = LoadLevels()[0];
             var invalidColor = Object.Instantiate(source);
             var colorData = new SerializedObject(invalidColor);
-            var emptyGoal = FindGarage(colorData.FindProperty("_garages"), 101);
-            emptyGoal.FindPropertyRelative("_hasAssignedColor").boolValue = true;
-            emptyGoal.FindPropertyRelative("_assignedColor").enumValueIndex = (int)CarColor.Red;
+            var mixedGarage = FindGarage(colorData.FindProperty("_garages"), 1);
+            mixedGarage.FindPropertyRelative("_hasAssignedColor").boolValue = true;
+            mixedGarage.FindPropertyRelative("_assignedColor").enumValueIndex = (int)CarColor.Red;
             colorData.ApplyModifiedPropertiesWithoutUndo();
             Assert.That(invalidColor.BuildRuntimeBoard().Error.Code, Is.EqualTo(DomainErrorCode.InvalidInitialState));
             Object.DestroyImmediate(invalidColor);
 
             var invalidCapacity = Object.Instantiate(source);
             var capacityData = new SerializedObject(invalidCapacity);
-            FindGarage(capacityData.FindProperty("_garages"), 101).FindPropertyRelative("_capacity").intValue = 0;
+            FindGarage(capacityData.FindProperty("_garages"), 1).FindPropertyRelative("_capacity").intValue = 0;
             capacityData.ApplyModifiedPropertiesWithoutUndo();
             Assert.That(invalidCapacity.BuildRuntimeBoard().Error.Code, Is.EqualTo(DomainErrorCode.InvalidCapacity));
             Object.DestroyImmediate(invalidCapacity);
@@ -91,6 +118,9 @@ namespace GarageSort.Domain.Tests
             int nodes, int segments, int routes, int gates)
         {
             Assert.That(level.ColorCount, Is.EqualTo(colors));
+            Assert.That(level.GarageCount, Is.EqualTo(colors));
+            Assert.That(level.Garages.SelectMany(g => g.InitialCars).Select(c => c.Color).Distinct().Count(), Is.EqualTo(colors));
+            Assert.That(level.Garages.SelectMany(g => g.InitialCars).Select(c => c.Id).Distinct().Count(), Is.EqualTo(cars));
             Assert.That(level.CarCount, Is.EqualTo(cars));
             Assert.That(level.RoadNodeCount, Is.EqualTo(nodes));
             Assert.That(level.RoadSegmentCount, Is.EqualTo(segments));
@@ -98,6 +128,13 @@ namespace GarageSort.Domain.Tests
             Assert.That(level.TrafficGateCount, Is.EqualTo(gates));
             Assert.That(level.Goals.Count, Is.EqualTo(colors));
             Assert.That(level.GarageConnections.Count, Is.EqualTo(level.GarageCount));
+            var ids = level.Garages.Select(g => g.GarageId).ToHashSet();
+            Assert.That(level.GarageConnections.All(c => ids.Contains(c.GarageId)), Is.True);
+            Assert.That(level.Circulation.All(c => ids.Contains(c.SourceGarageId) &&
+                c.Encounters.All(e => ids.Contains(e.GarageId))), Is.True);
+            Assert.That(level.TrafficGates.All(g => ids.Contains(g.UnlockGarageId)), Is.True);
+            Assert.That(level.Goals.Select(g => g.GarageId).Distinct().Count(), Is.EqualTo(colors));
+            Assert.That(level.Goals.Select(g => g.Color).Distinct().Count(), Is.EqualTo(colors));
         }
 
         private static SerializedProperty FindGarage(SerializedProperty garages, int garageId)

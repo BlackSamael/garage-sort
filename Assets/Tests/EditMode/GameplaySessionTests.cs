@@ -158,24 +158,32 @@ namespace GarageSort.Domain.Tests
             var batch = session.TapGarage(5).Value.Cars.Select(c => c.Car.Id).ToArray();
             session.AdvanceTicks(5);
             Assert.That(session.IsTrafficGateOpen(501).Value, Is.False);
-            Assert.That(session.GetTrafficCars().Where(c => c.GateId == 501)
+            Assert.That(session.GetTrafficCars().Where(c => c.GateId == 501).OrderBy(c => c.WaitingQueueRank)
                 .Select(c => c.Release.Car.Id), Is.EqualTo(batch));
-            Assert.That(session.TapGarage(1).IsSuccess, Is.True);
-            session.AdvanceTicks(48);
-            Assert.That(session.TapGarage(2).IsSuccess, Is.True);
-            session.AdvanceTicks(38);
-            Assert.That(session.TapGarage(3).IsSuccess, Is.True);
-            for (int tick = 0; tick < 200 && !session.IsTrafficGateOpen(501).Value; tick++)
-                session.AdvanceTicks(1);
-            Assert.That(session.IsTrafficGateOpen(501).Value, Is.True);
+            session.Restart();
+            batch = null;
             var crossed = new List<int>();
-            for (int tick = 0; tick < 30 && crossed.Count < batch.Length; tick++)
+            foreach (var step in level.WinningTaps)
             {
-                session.AdvanceTicks(1);
-                foreach (var car in session.GetTrafficCars().Where(c => c.SegmentId == 313))
-                    if (batch.Contains(car.Release.Car.Id) && !crossed.Contains(car.Release.Car.Id))
+                var release = session.TapGarage(step.GarageId);
+                Assert.That(release.IsSuccess, Is.True);
+                if (step.GarageId == 5 && batch == null)
+                    batch = release.Value.Cars.Select(c => c.Car.Id).ToArray();
+                for (int tick = 0; tick < step.TicksAfterTap; tick++)
+                {
+                    Assert.That(session.AdvanceTicks(1).IsSuccess, Is.True);
+                    if (batch == null) continue;
+                    foreach (var car in session.GetTrafficCars().Where(c => c.SegmentId == 313))
+                    {
+                        if (!batch.Contains(car.Release.Car.Id) || crossed.Contains(car.Release.Car.Id)) continue;
+                        Assert.That(session.IsTrafficGateOpen(501).Value, Is.True);
                         crossed.Add(car.Release.Car.Id);
+                    }
+                }
             }
+            Assert.That(session.IsTrafficGateOpen(501).Value, Is.True);
+            Assert.That(session.GetGarage(101).Value.State, Is.EqualTo(GarageState.Completed));
+            Assert.That(session.IsWon, Is.True);
             Assert.That(crossed, Is.EqualTo(batch));
             session.Restart();
             Assert.That(session.IsTrafficGateOpen(501).Value, Is.False);

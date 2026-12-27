@@ -32,6 +32,57 @@ namespace GarageSort.Presentation.Tests
                 string.Join(",", g.Cars.Select(c => $"{c.Id}/{c.Color}"))));
 
         [UnityTest]
+        public IEnumerator ProductionOriginReadmissionUsesCommittedGarageView()
+        {
+            yield return Open();
+            var game = Game;
+            game.SelectLevel(2);
+            bool observed = false;
+            var returning = new Dictionary<int, int>();
+            foreach (var step in game.CurrentLevel.WinningTaps)
+            {
+                Assert.That(game.Session.TapGarage(step.GarageId).IsSuccess, Is.True);
+                for (int i = 0; i < step.TicksAfterTap; i++)
+                {
+                    Assert.That(game.Session.AdvanceTicks(1).IsSuccess, Is.True);
+                    foreach (var car in game.Session.GetTrafficCars())
+                        if (car.DestinationGarageId == car.Release.SourceGarageId)
+                            returning[car.Release.Car.Id] = car.Release.SourceGarageId;
+                    game.RefreshBoard();
+                    game.RenderTraffic(1f);
+                    foreach (var garage in game.Session.GetGarages())
+                        foreach (var car in garage.Cars)
+                            if (returning.TryGetValue(car.Id, out int origin) && origin == garage.GarageId)
+                            {
+                                Assert.That(game.GetCarView(car.Id).GetComponentInParent<GarageView>().GarageId, Is.EqualTo(origin));
+                                observed = true;
+                                returning.Remove(car.Id);
+                            }
+                }
+            }
+            Assert.That(observed, Is.True, "The production replay must exercise origin readmission.");
+            Assert.That(game.Session.IsWon, Is.True);
+            Assert.That(game.GoalsSatisfied(), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator DynamicallyAssignedColorPermutationDisplaysCompletion()
+        {
+            yield return Open();
+            var game = Game;
+            // The same colors can finish in different garages under first-eligible admission.
+            var taps = new[] { (2, 15), (1, 23), (1, 29), (1, 29), (3, 12), (3, 17), (1, 11), (1, 13), (3, 12), (3, 35), (3, 27), (3, 38), (3, 26), (3, 22), (3, 28), (3, 30), (3, 26), (3, 26), (3, 42), (3, 21), (3, 31), (3, 28), (3, 30), (3, 20), (3, 34), (3, 19), (3, 41), (3, 20), (3, 25), (3, 24), (3, 30), (3, 28), (3, 29), (3, 41), (3, 30), (3, 24), (3, 22), (3, 46) };
+            foreach (var (garageId, ticks) in taps)
+            {
+                Assert.That(game.Session.TapGarage(garageId).IsSuccess, Is.True);
+                Assert.That(game.Session.AdvanceTicks(ticks).IsSuccess, Is.True);
+            }
+            Assert.That(game.Session.IsWon, Is.True);
+            Assert.That(game.CurrentLevel.Goals.Any(g => game.Session.GetGarage(g.GarageId).Value.AssignedColor != g.Color), Is.True);
+            Assert.That(game.GoalsSatisfied(), Is.True);
+        }
+
+        [UnityTest]
         public IEnumerator EachProductionLevelHasOneStableViewPerCar()
         {
             yield return Open();
@@ -44,6 +95,9 @@ namespace GarageSort.Presentation.Tests
                 var ids = game.Session.GetGarages().SelectMany(g => g.Cars).Select(c => c.Id).ToArray();
                 Assert.That(ids.Length, Is.EqualTo(game.CurrentLevel.CarCount));
                 Assert.That(Object.FindObjectsByType<CarView>(FindObjectsSortMode.None).Length, Is.EqualTo(ids.Length));
+                var garageViews = Object.FindObjectsByType<GarageView>(FindObjectsSortMode.None);
+                Assert.That(garageViews.Select(g => g.GarageId), Is.EquivalentTo(
+                    game.CurrentLevel.Garages.Select(g => g.GarageId)));
                 foreach (int id in ids) Assert.That(game.GetCarView(id).CarId, Is.EqualTo(id));
                 foreach (var garage in game.Session.GetGarages())
                 {

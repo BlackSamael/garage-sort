@@ -20,6 +20,10 @@ namespace GarageSort.Domain
             public long GateOrder;
             public int? GateId;
             public int? Destination;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            public int? LastEncounterGarage;
+            public string LastEncounterDecision;
+#endif
         }
 
         private sealed class BoundaryRequest
@@ -63,6 +67,29 @@ namespace GarageSort.Domain
         private long _nextGateOrder;
 
         public long TrafficTick { get; private set; }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>On-demand read-only diagnostics. Excluded from non-development players.</summary>
+        public string DescribeTraffic()
+        {
+            var text = new System.Text.StringBuilder();
+            foreach (var garage in GetGarages())
+                foreach (var car in garage.Cars)
+                    text.AppendLine($"Car {car.Id} {car.Color}: garage {garage.GarageId}");
+            foreach (var snapshot in GetTrafficCars())
+            {
+                var car = _trafficCars.Find(c => c.Release.Car.Id == snapshot.Release.Car.Id);
+                text.AppendLine($"Car {snapshot.Release.Car.Id} {snapshot.Release.Car.Color}: " +
+                    $"origin={snapshot.Release.SourceGarageId} traffic={snapshot.State} " +
+                    $"segment={snapshot.SegmentId} position={snapshot.Progress} " +
+                    $"route=[{string.Join(",", snapshot.Itinerary?.SegmentIds ?? new int[0])}] " +
+                    $"index={snapshot.RouteIndex} lap={snapshot.Lap} " +
+                    $"reservation={snapshot.DestinationGarageId} queue={snapshot.WaitingQueueId}/{snapshot.WaitingQueueRank} " +
+                    $"lastGarage={car?.LastEncounterGarage} decision={car?.LastEncounterDecision ?? "None"}");
+            }
+            return text.ToString();
+        }
+#endif
 
         /// <summary>Creates a board with validated, authored circulation loops.</summary>
         public static DomainResult<BoardState> CreateWithTraffic(IEnumerable<GarageConfiguration> garages,
@@ -391,14 +418,45 @@ namespace GarageSort.Domain
         {
             foreach (var encounter in car.Route.Encounters)
             {
-                if (encounter.NodeIndex != nodeIndex || encounter.GarageId == car.Release.SourceGarageId) continue;
+                if (encounter.NodeIndex != nodeIndex) continue;
+                // The boundary at index zero is the first return to the source.
+                // Admission is evaluated before the boundary advances the lap counter.
+                bool returnedToStart = car.Lap > 0 || (nodeIndex == 0 && car.HasEnteredRoad);
+                if (encounter.GarageId == car.Release.SourceGarageId && !returnedToStart)
+                {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    car.LastEncounterGarage = encounter.GarageId;
+                    car.LastEncounterDecision = "Origin excluded until first loop completes";
+#endif
+                    continue;
+                }
                 int id = encounter.GarageId;
                 var garage = _garagesById[id];
                 int reserved = Count(reservations, id);
+                var admission = garage.CanReceive(car.Release.Car);
                 if (reserved >= _trafficConfiguration.GarageEntryCapacity ||
-                    garage.Cars.Count + reserved >= garage.Capacity || !garage.CanReceive(car.Release.Car).IsSuccess)
+                    garage.Cars.Count + reserved >= garage.Capacity || !admission.IsSuccess)
+                {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    car.LastEncounterGarage = id;
+                    car.LastEncounterDecision = reserved >= _trafficConfiguration.GarageEntryCapacity
+                        ? "Entry holding full" : garage.Cars.Count + reserved >= garage.Capacity
+                        ? "Capacity reserved or occupied" : admission.Error.Message;
+#endif
                     continue;
-                if (colors.TryGetValue(id, out var color) && color != car.Release.Car.Color) continue;
+                }
+                if (colors.TryGetValue(id, out var color) && color != car.Release.Car.Color)
+                {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    car.LastEncounterGarage = id;
+                    car.LastEncounterDecision = "Reserved color mismatch";
+#endif
+                    continue;
+                }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                car.LastEncounterGarage = id;
+                car.LastEncounterDecision = "Reserved";
+#endif
                 return id;
             }
             return null;

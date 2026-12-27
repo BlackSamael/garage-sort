@@ -68,7 +68,7 @@ MonoBehaviour:
       _color: 3
     - _id: 12
       _color: 4
-  - _garageId: 4
+  - _garageId: 101
     _capacity: 4
     _releaseStagingCapacity: 4
     _initialState: 1
@@ -98,41 +98,6 @@ MonoBehaviour:
       _color: 2
     - _id: 20
       _color: 3
-  - _garageId: 101
-    _capacity: 4
-    _releaseStagingCapacity: 4
-    _initialState: 0
-    _hasAssignedColor: 0
-    _assignedColor: 0
-    _initialCars: []
-  - _garageId: 102
-    _capacity: 4
-    _releaseStagingCapacity: 4
-    _initialState: 0
-    _hasAssignedColor: 0
-    _assignedColor: 0
-    _initialCars: []
-  - _garageId: 103
-    _capacity: 4
-    _releaseStagingCapacity: 4
-    _initialState: 0
-    _hasAssignedColor: 0
-    _assignedColor: 0
-    _initialCars: []
-  - _garageId: 104
-    _capacity: 4
-    _releaseStagingCapacity: 4
-    _initialState: 0
-    _hasAssignedColor: 0
-    _assignedColor: 0
-    _initialCars: []
-  - _garageId: 105
-    _capacity: 4
-    _releaseStagingCapacity: 4
-    _initialState: 0
-    _hasAssignedColor: 0
-    _assignedColor: 0
-    _initialCars: []
   _roadNodes:
   - _id: 1
   - _id: 2
@@ -217,7 +182,7 @@ MonoBehaviour:
     - 3
     _exitNodeIds:
     - 3
-  - _garageId: 4
+  - _garageId: 101
     _entryNodeIds:
     - 4
     _exitNodeIds:
@@ -227,31 +192,6 @@ MonoBehaviour:
     - 5
     _exitNodeIds:
     - 5
-  - _garageId: 101
-    _entryNodeIds:
-    - 6
-    _exitNodeIds:
-    - 6
-  - _garageId: 102
-    _entryNodeIds:
-    - 7
-    _exitNodeIds:
-    - 7
-  - _garageId: 103
-    _entryNodeIds:
-    - 8
-    _exitNodeIds:
-    - 8
-  - _garageId: 104
-    _entryNodeIds:
-    - 9
-    _exitNodeIds:
-    - 9
-  - _garageId: 105
-    _entryNodeIds:
-    - 10
-    _exitNodeIds:
-    - 10
   _routes:
   - _sourceGarageId: 1
     _destinationGarageId: 2
@@ -270,7 +210,7 @@ MonoBehaviour:
     - 301
     - 302
   - _sourceGarageId: 1
-    _destinationGarageId: 4
+    _destinationGarageId: 101
     _orderedNodeIds:
     - 1
     - 2
@@ -293,61 +233,6 @@ MonoBehaviour:
     - 302
     - 303
     - 304
-  - _sourceGarageId: 1
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 1
-    - 6
-    _orderedSegmentIds:
-    - 311
-  - _sourceGarageId: 1
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 1
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 311
-    - 306
-  - _sourceGarageId: 1
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 1
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 311
-    - 306
-    - 307
-  - _sourceGarageId: 1
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 311
-    - 306
-    - 307
-    - 308
-  - _sourceGarageId: 1
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 311
-    - 306
-    - 307
-    - 308
-    - 309
   - _sourceGarageId: 2
     _destinationGarageId: 1
     _orderedNodeIds:
@@ -369,7 +254,7 @@ MonoBehaviour:
     _orderedSegmentIds:
     - 302
   - _sourceGarageId: 2
-    _destinationGarageId: 4
+    _destinationGarageId: 101
     _orderedNodeIds:
     - 2
     - 3
@@ -388,101 +273,6 @@ MonoBehaviour:
     - 302
     - 303
     - 304
-  - _sourceGarageId: 2
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 2
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    _orderedSegmentIds:
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-  - _sourceGarageId: 2
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 2
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-  - _sourceGarageId: 2
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 2
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-  - _sourceGarageId: 2
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 2
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-  - _sourceGarageId: 2
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 2
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-    - 309
   - _sourceGarageId: 3
     _destinationGarageId: 1
     _orderedNodeIds:
@@ -508,7 +298,7 @@ MonoBehaviour:
     - 305
     - 301
   - _sourceGarageId: 3
-    _destinationGarageId: 4
+    _destinationGarageId: 101
     _orderedNodeIds:
     - 3
     - 4
@@ -523,92 +313,7 @@ MonoBehaviour:
     _orderedSegmentIds:
     - 303
     - 304
-  - _sourceGarageId: 3
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    _orderedSegmentIds:
-    - 303
-    - 304
-    - 305
-    - 311
-  - _sourceGarageId: 3
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-  - _sourceGarageId: 3
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-  - _sourceGarageId: 3
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-  - _sourceGarageId: 3
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 3
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-    - 309
-  - _sourceGarageId: 4
+  - _sourceGarageId: 101
     _destinationGarageId: 1
     _orderedNodeIds:
     - 4
@@ -617,7 +322,7 @@ MonoBehaviour:
     _orderedSegmentIds:
     - 304
     - 305
-  - _sourceGarageId: 4
+  - _sourceGarageId: 101
     _destinationGarageId: 2
     _orderedNodeIds:
     - 4
@@ -628,7 +333,7 @@ MonoBehaviour:
     - 304
     - 305
     - 301
-  - _sourceGarageId: 4
+  - _sourceGarageId: 101
     _destinationGarageId: 3
     _orderedNodeIds:
     - 4
@@ -641,88 +346,13 @@ MonoBehaviour:
     - 305
     - 301
     - 302
-  - _sourceGarageId: 4
+  - _sourceGarageId: 101
     _destinationGarageId: 5
     _orderedNodeIds:
     - 4
     - 5
     _orderedSegmentIds:
     - 304
-  - _sourceGarageId: 4
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 4
-    - 5
-    - 1
-    - 6
-    _orderedSegmentIds:
-    - 304
-    - 305
-    - 311
-  - _sourceGarageId: 4
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 304
-    - 305
-    - 311
-    - 306
-  - _sourceGarageId: 4
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-  - _sourceGarageId: 4
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-  - _sourceGarageId: 4
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 4
-    - 5
-    - 1
-    - 6
-    - 7
-    - 8
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-    - 309
   - _sourceGarageId: 5
     _destinationGarageId: 1
     _orderedNodeIds:
@@ -763,670 +393,40 @@ MonoBehaviour:
     - 301
     - 302
   - _sourceGarageId: 5
-    _destinationGarageId: 4
-    _orderedNodeIds:
-    - 5
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    _orderedSegmentIds:
-    - 313
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-  - _sourceGarageId: 5
     _destinationGarageId: 101
     _orderedNodeIds:
     - 5
     - 10
     - 6
+    - 1
+    - 2
+    - 3
+    - 4
     _orderedSegmentIds:
     - 313
     - 310
-  - _sourceGarageId: 5
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 5
-    - 10
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 313
-    - 310
-    - 306
-  - _sourceGarageId: 5
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 5
-    - 10
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 313
-    - 310
-    - 306
-    - 307
-  - _sourceGarageId: 5
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 5
-    - 10
-    - 6
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 313
-    - 310
-    - 306
-    - 307
-    - 308
-  - _sourceGarageId: 5
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 5
-    - 10
-    _orderedSegmentIds:
-    - 313
-  - _sourceGarageId: 101
-    _destinationGarageId: 1
-    _orderedNodeIds:
-    - 6
-    - 1
-    _orderedSegmentIds:
-    - 312
-  - _sourceGarageId: 101
-    _destinationGarageId: 2
-    _orderedNodeIds:
-    - 6
-    - 1
-    - 2
-    _orderedSegmentIds:
-    - 312
-    - 301
-  - _sourceGarageId: 101
-    _destinationGarageId: 3
-    _orderedNodeIds:
-    - 6
-    - 1
-    - 2
-    - 3
-    _orderedSegmentIds:
-    - 312
-    - 301
-    - 302
-  - _sourceGarageId: 101
-    _destinationGarageId: 4
-    _orderedNodeIds:
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    _orderedSegmentIds:
     - 312
     - 301
     - 302
     - 303
-  - _sourceGarageId: 101
-    _destinationGarageId: 5
-    _orderedNodeIds:
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    _orderedSegmentIds:
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-  - _sourceGarageId: 101
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 306
-  - _sourceGarageId: 101
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 306
-    - 307
-  - _sourceGarageId: 101
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 6
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 306
-    - 307
-    - 308
-  - _sourceGarageId: 101
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 6
-    - 7
-    - 8
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 306
-    - 307
-    - 308
-    - 309
-  - _sourceGarageId: 102
-    _destinationGarageId: 1
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    _orderedSegmentIds:
-    - 307
-    - 308
-    - 309
-    - 310
-    - 312
-  - _sourceGarageId: 102
-    _destinationGarageId: 2
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    _orderedSegmentIds:
-    - 307
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-  - _sourceGarageId: 102
-    _destinationGarageId: 3
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    _orderedSegmentIds:
-    - 307
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-  - _sourceGarageId: 102
-    _destinationGarageId: 4
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    _orderedSegmentIds:
-    - 307
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-  - _sourceGarageId: 102
-    _destinationGarageId: 5
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    _orderedSegmentIds:
-    - 307
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-  - _sourceGarageId: 102
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    - 10
-    - 6
-    _orderedSegmentIds:
-    - 307
-    - 308
-    - 309
-    - 310
-  - _sourceGarageId: 102
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 307
-  - _sourceGarageId: 102
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 307
-    - 308
-  - _sourceGarageId: 102
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 7
-    - 8
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 307
-    - 308
-    - 309
-  - _sourceGarageId: 103
-    _destinationGarageId: 1
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    _orderedSegmentIds:
-    - 308
-    - 309
-    - 310
-    - 312
-  - _sourceGarageId: 103
-    _destinationGarageId: 2
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    _orderedSegmentIds:
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-  - _sourceGarageId: 103
-    _destinationGarageId: 3
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    _orderedSegmentIds:
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-  - _sourceGarageId: 103
-    _destinationGarageId: 4
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    _orderedSegmentIds:
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-  - _sourceGarageId: 103
-    _destinationGarageId: 5
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    _orderedSegmentIds:
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-  - _sourceGarageId: 103
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    - 6
-    _orderedSegmentIds:
-    - 308
-    - 309
-    - 310
-  - _sourceGarageId: 103
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 308
-    - 309
-    - 310
-    - 306
-  - _sourceGarageId: 103
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 308
-  - _sourceGarageId: 103
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 8
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 308
-    - 309
-  - _sourceGarageId: 104
-    _destinationGarageId: 1
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    - 1
-    _orderedSegmentIds:
-    - 309
-    - 310
-    - 312
-  - _sourceGarageId: 104
-    _destinationGarageId: 2
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    _orderedSegmentIds:
-    - 309
-    - 310
-    - 312
-    - 301
-  - _sourceGarageId: 104
-    _destinationGarageId: 3
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    _orderedSegmentIds:
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-  - _sourceGarageId: 104
-    _destinationGarageId: 4
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    _orderedSegmentIds:
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-  - _sourceGarageId: 104
-    _destinationGarageId: 5
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    _orderedSegmentIds:
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-  - _sourceGarageId: 104
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    _orderedSegmentIds:
-    - 309
-    - 310
-  - _sourceGarageId: 104
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 309
-    - 310
-    - 306
-  - _sourceGarageId: 104
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 9
-    - 10
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 309
-    - 310
-    - 306
-    - 307
-  - _sourceGarageId: 104
-    _destinationGarageId: 105
-    _orderedNodeIds:
-    - 9
-    - 10
-    _orderedSegmentIds:
-    - 309
-  - _sourceGarageId: 105
-    _destinationGarageId: 1
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 1
-    _orderedSegmentIds:
-    - 310
-    - 312
-  - _sourceGarageId: 105
-    _destinationGarageId: 2
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 1
-    - 2
-    _orderedSegmentIds:
-    - 310
-    - 312
-    - 301
-  - _sourceGarageId: 105
-    _destinationGarageId: 3
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    _orderedSegmentIds:
-    - 310
-    - 312
-    - 301
-    - 302
-  - _sourceGarageId: 105
-    _destinationGarageId: 4
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    _orderedSegmentIds:
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-  - _sourceGarageId: 105
-    _destinationGarageId: 5
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 1
-    - 2
-    - 3
-    - 4
-    - 5
-    _orderedSegmentIds:
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-  - _sourceGarageId: 105
-    _destinationGarageId: 101
-    _orderedNodeIds:
-    - 10
-    - 6
-    _orderedSegmentIds:
-    - 310
-  - _sourceGarageId: 105
-    _destinationGarageId: 102
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 7
-    _orderedSegmentIds:
-    - 310
-    - 306
-  - _sourceGarageId: 105
-    _destinationGarageId: 103
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 7
-    - 8
-    _orderedSegmentIds:
-    - 310
-    - 306
-    - 307
-  - _sourceGarageId: 105
-    _destinationGarageId: 104
-    _orderedNodeIds:
-    - 10
-    - 6
-    - 7
-    - 8
-    - 9
-    _orderedSegmentIds:
-    - 310
-    - 306
-    - 307
-    - 308
   _trafficGates:
   - _gateId: 501
     _segmentId: 313
     _unlockGarageId: 101
   _goals:
+  - _garageId: 1
+    _color: 2
+    _capacity: 4
+  - _garageId: 2
+    _color: 3
+    _capacity: 4
+  - _garageId: 3
+    _color: 1
+    _capacity: 4
   - _garageId: 101
     _color: 0
     _capacity: 4
-  - _garageId: 102
-    _color: 1
-    _capacity: 4
-  - _garageId: 103
-    _color: 2
-    _capacity: 4
-  - _garageId: 104
-    _color: 3
-    _capacity: 4
-  - _garageId: 105
+  - _garageId: 5
     _color: 4
     _capacity: 4
   _traffic:
@@ -1517,23 +517,11 @@ MonoBehaviour:
     - _nodeIndex: 2
       _garageId: 3
     - _nodeIndex: 3
-      _garageId: 4
+      _garageId: 101
     - _nodeIndex: 4
       _garageId: 5
     - _nodeIndex: 5
       _garageId: 1
-    - _nodeIndex: 6
-      _garageId: 101
-    - _nodeIndex: 7
-      _garageId: 102
-    - _nodeIndex: 8
-      _garageId: 103
-    - _nodeIndex: 9
-      _garageId: 104
-    - _nodeIndex: 10
-      _garageId: 105
-    - _nodeIndex: 11
-      _garageId: 101
   - _sourceGarageId: 2
     _segmentIds:
     - 302
@@ -1554,23 +542,11 @@ MonoBehaviour:
     - _nodeIndex: 1
       _garageId: 3
     - _nodeIndex: 2
-      _garageId: 4
+      _garageId: 101
     - _nodeIndex: 3
       _garageId: 5
     - _nodeIndex: 4
       _garageId: 1
-    - _nodeIndex: 5
-      _garageId: 101
-    - _nodeIndex: 6
-      _garageId: 102
-    - _nodeIndex: 7
-      _garageId: 103
-    - _nodeIndex: 8
-      _garageId: 104
-    - _nodeIndex: 9
-      _garageId: 105
-    - _nodeIndex: 10
-      _garageId: 101
     - _nodeIndex: 11
       _garageId: 1
   - _sourceGarageId: 3
@@ -1591,28 +567,16 @@ MonoBehaviour:
     - _nodeIndex: 0
       _garageId: 3
     - _nodeIndex: 1
-      _garageId: 4
+      _garageId: 101
     - _nodeIndex: 2
       _garageId: 5
     - _nodeIndex: 3
       _garageId: 1
-    - _nodeIndex: 4
-      _garageId: 101
-    - _nodeIndex: 5
-      _garageId: 102
-    - _nodeIndex: 6
-      _garageId: 103
-    - _nodeIndex: 7
-      _garageId: 104
-    - _nodeIndex: 8
-      _garageId: 105
-    - _nodeIndex: 9
-      _garageId: 101
     - _nodeIndex: 10
       _garageId: 1
     - _nodeIndex: 11
       _garageId: 2
-  - _sourceGarageId: 4
+  - _sourceGarageId: 101
     _segmentIds:
     - 304
     - 305
@@ -1628,23 +592,11 @@ MonoBehaviour:
     - 303
     _encounters:
     - _nodeIndex: 0
-      _garageId: 4
+      _garageId: 101
     - _nodeIndex: 1
       _garageId: 5
     - _nodeIndex: 2
       _garageId: 1
-    - _nodeIndex: 3
-      _garageId: 101
-    - _nodeIndex: 4
-      _garageId: 102
-    - _nodeIndex: 5
-      _garageId: 103
-    - _nodeIndex: 6
-      _garageId: 104
-    - _nodeIndex: 7
-      _garageId: 105
-    - _nodeIndex: 8
-      _garageId: 101
     - _nodeIndex: 9
       _garageId: 1
     - _nodeIndex: 10
@@ -1668,20 +620,6 @@ MonoBehaviour:
     _encounters:
     - _nodeIndex: 0
       _garageId: 5
-    - _nodeIndex: 1
-      _garageId: 105
-    - _nodeIndex: 2
-      _garageId: 101
-    - _nodeIndex: 3
-      _garageId: 102
-    - _nodeIndex: 4
-      _garageId: 103
-    - _nodeIndex: 5
-      _garageId: 104
-    - _nodeIndex: 6
-      _garageId: 105
-    - _nodeIndex: 7
-      _garageId: 101
     - _nodeIndex: 8
       _garageId: 1
     - _nodeIndex: 9
@@ -1689,242 +627,97 @@ MonoBehaviour:
     - _nodeIndex: 10
       _garageId: 3
     - _nodeIndex: 11
-      _garageId: 4
-  - _sourceGarageId: 101
-    _segmentIds:
-    - 306
-    - 307
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    _encounters:
-    - _nodeIndex: 0
       _garageId: 101
-    - _nodeIndex: 1
-      _garageId: 102
-    - _nodeIndex: 2
-      _garageId: 103
-    - _nodeIndex: 3
-      _garageId: 104
-    - _nodeIndex: 4
-      _garageId: 105
-    - _nodeIndex: 5
-      _garageId: 101
-    - _nodeIndex: 6
-      _garageId: 1
-    - _nodeIndex: 7
-      _garageId: 2
-    - _nodeIndex: 8
-      _garageId: 3
-    - _nodeIndex: 9
-      _garageId: 4
-    - _nodeIndex: 10
-      _garageId: 5
-    - _nodeIndex: 11
-      _garageId: 1
-  - _sourceGarageId: 102
-    _segmentIds:
-    - 307
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    _encounters:
-    - _nodeIndex: 0
-      _garageId: 102
-    - _nodeIndex: 1
-      _garageId: 103
-    - _nodeIndex: 2
-      _garageId: 104
-    - _nodeIndex: 3
-      _garageId: 105
-    - _nodeIndex: 4
-      _garageId: 101
-    - _nodeIndex: 5
-      _garageId: 1
-    - _nodeIndex: 6
-      _garageId: 2
-    - _nodeIndex: 7
-      _garageId: 3
-    - _nodeIndex: 8
-      _garageId: 4
-    - _nodeIndex: 9
-      _garageId: 5
-    - _nodeIndex: 10
-      _garageId: 1
-    - _nodeIndex: 11
-      _garageId: 101
-  - _sourceGarageId: 103
-    _segmentIds:
-    - 308
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    _encounters:
-    - _nodeIndex: 0
-      _garageId: 103
-    - _nodeIndex: 1
-      _garageId: 104
-    - _nodeIndex: 2
-      _garageId: 105
-    - _nodeIndex: 3
-      _garageId: 101
-    - _nodeIndex: 4
-      _garageId: 1
-    - _nodeIndex: 5
-      _garageId: 2
-    - _nodeIndex: 6
-      _garageId: 3
-    - _nodeIndex: 7
-      _garageId: 4
-    - _nodeIndex: 8
-      _garageId: 5
-    - _nodeIndex: 9
-      _garageId: 1
-    - _nodeIndex: 10
-      _garageId: 101
-    - _nodeIndex: 11
-      _garageId: 102
-  - _sourceGarageId: 104
-    _segmentIds:
-    - 309
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-    _encounters:
-    - _nodeIndex: 0
-      _garageId: 104
-    - _nodeIndex: 1
-      _garageId: 105
-    - _nodeIndex: 2
-      _garageId: 101
-    - _nodeIndex: 3
-      _garageId: 1
-    - _nodeIndex: 4
-      _garageId: 2
-    - _nodeIndex: 5
-      _garageId: 3
-    - _nodeIndex: 6
-      _garageId: 4
-    - _nodeIndex: 7
-      _garageId: 5
-    - _nodeIndex: 8
-      _garageId: 1
-    - _nodeIndex: 9
-      _garageId: 101
-    - _nodeIndex: 10
-      _garageId: 102
-    - _nodeIndex: 11
-      _garageId: 103
-  - _sourceGarageId: 105
-    _segmentIds:
-    - 310
-    - 312
-    - 301
-    - 302
-    - 303
-    - 304
-    - 305
-    - 311
-    - 306
-    - 307
-    - 308
-    - 309
-    _encounters:
-    - _nodeIndex: 0
-      _garageId: 105
-    - _nodeIndex: 1
-      _garageId: 101
-    - _nodeIndex: 2
-      _garageId: 1
-    - _nodeIndex: 3
-      _garageId: 2
-    - _nodeIndex: 4
-      _garageId: 3
-    - _nodeIndex: 5
-      _garageId: 4
-    - _nodeIndex: 6
-      _garageId: 5
-    - _nodeIndex: 7
-      _garageId: 1
-    - _nodeIndex: 8
-      _garageId: 101
-    - _nodeIndex: 9
-      _garageId: 102
-    - _nodeIndex: 10
-      _garageId: 103
-    - _nodeIndex: 11
-      _garageId: 104
   _winningTaps:
-  - _garageId: 1
-    _ticksAfterTap: 48
+  - _garageId: 101
+    _ticksAfterTap: 21
   - _garageId: 3
-    _ticksAfterTap: 31
+    _ticksAfterTap: 9
+  - _garageId: 101
+    _ticksAfterTap: 12
   - _garageId: 1
-    _ticksAfterTap: 52
-  - _garageId: 2
-    _ticksAfterTap: 38
-  - _garageId: 4
-    _ticksAfterTap: 34
-  - _garageId: 2
-    _ticksAfterTap: 45
-  - _garageId: 5
     _ticksAfterTap: 13
-  - _garageId: 5
-    _ticksAfterTap: 31
+  - _garageId: 3
+    _ticksAfterTap: 12
+  - _garageId: 101
+    _ticksAfterTap: 21
   - _garageId: 2
+    _ticksAfterTap: 22
+  - _garageId: 3
+    _ticksAfterTap: 28
+  - _garageId: 5
     _ticksAfterTap: 24
+  - _garageId: 2
+    _ticksAfterTap: 12
+  - _garageId: 3
+    _ticksAfterTap: 44
   - _garageId: 5
-    _ticksAfterTap: 41
-  - _garageId: 4
+    _ticksAfterTap: 29
+  - _garageId: 3
     _ticksAfterTap: 10
   - _garageId: 2
-    _ticksAfterTap: 66
-  - _garageId: 4
-    _ticksAfterTap: 45
-  - _garageId: 3
-    _ticksAfterTap: 10
-  - _garageId: 3
-    _ticksAfterTap: 52
-  - _garageId: 3
-    _ticksAfterTap: 59
+    _ticksAfterTap: 20
+  - _garageId: 5
+    _ticksAfterTap: 27
   - _garageId: 1
-    _ticksAfterTap: 10
+    _ticksAfterTap: 27
   - _garageId: 2
-    _ticksAfterTap: 10
-  - _garageId: 3
-    _ticksAfterTap: 10
-  - _garageId: 4
-    _ticksAfterTap: 13
-  - _garageId: 5
     _ticksAfterTap: 37
+  - _garageId: 5
+    _ticksAfterTap: 30
+  - _garageId: 1
+    _ticksAfterTap: 47
+  - _garageId: 2
+    _ticksAfterTap: 20
+  - _garageId: 2
+    _ticksAfterTap: 17
+  - _garageId: 1
+    _ticksAfterTap: 16
+  - _garageId: 1
+    _ticksAfterTap: 23
+  - _garageId: 2
+    _ticksAfterTap: 6
+  - _garageId: 1
+    _ticksAfterTap: 27
+  - _garageId: 1
+    _ticksAfterTap: 12
+  - _garageId: 2
+    _ticksAfterTap: 72
+  - _garageId: 2
+    _ticksAfterTap: 22
+  - _garageId: 2
+    _ticksAfterTap: 75
+  - _garageId: 2
+    _ticksAfterTap: 21
+  - _garageId: 2
+    _ticksAfterTap: 77
+  - _garageId: 2
+    _ticksAfterTap: 46
+  - _garageId: 2
+    _ticksAfterTap: 64
+  - _garageId: 2
+    _ticksAfterTap: 46
+  - _garageId: 2
+    _ticksAfterTap: 63
+  - _garageId: 2
+    _ticksAfterTap: 27
+  - _garageId: 2
+    _ticksAfterTap: 61
+  - _garageId: 2
+    _ticksAfterTap: 14
+  - _garageId: 2
+    _ticksAfterTap: 15
+  - _garageId: 2
+    _ticksAfterTap: 70
+  - _garageId: 2
+    _ticksAfterTap: 21
+  - _garageId: 2
+    _ticksAfterTap: 87
+  - _garageId: 2
+    _ticksAfterTap: 11
+  - _garageId: 2
+    _ticksAfterTap: 79
+  - _garageId: 2
+    _ticksAfterTap: 12
+  - _garageId: 2
+    _ticksAfterTap: 92

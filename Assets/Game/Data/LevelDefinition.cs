@@ -368,6 +368,10 @@ namespace GarageSort.Data
 
         private DomainResult ValidateGoals(Dictionary<CarColor, int> colorCounts)
         {
+            if (_garages.Length != colorCounts.Count)
+                return DomainResult.Failure(DomainErrorCode.InvalidConfiguration,
+                    $"Level {LevelId} must have one garage per distinct car color " +
+                    $"({_garages.Length} garages, {colorCounts.Count} colors).");
             var garageById = new Dictionary<int, LevelGarageData>();
             for (var i = 0; i < _garages.Length; i++)
             {
@@ -386,8 +390,6 @@ namespace GarageSort.Data
                     return DomainResult.Failure(DomainErrorCode.InvalidConfiguration, $"Level goal for garage {goal.GarageId} has a duplicate/invalid garage or color.");
                 if (!garageById.TryGetValue(goal.GarageId, out var goalGarage))
                     return DomainResult.Failure(DomainErrorCode.GarageNotFound, $"Level goal references missing garage {goal.GarageId}.");
-                if (goalGarage.InitialState != GarageState.Empty || goalGarage.InitialCars.Count != 0 || goalGarage.AssignedColor.HasValue)
-                    return DomainResult.Failure(DomainErrorCode.InvalidInitialState, $"Goal garage {goal.GarageId} must start Empty with no cars and no assigned color.");
                 if (goal.Capacity <= 0 || goal.Capacity != goalGarage.Capacity)
                     return DomainResult.Failure(DomainErrorCode.InvalidCapacity, $"Goal garage {goal.GarageId} capacity must match its positive runtime capacity.");
                 colorCounts.TryGetValue(goal.Color, out var availableCars);

@@ -349,7 +349,7 @@ namespace GarageSort.Presentation
             SelectLevel(next);
         }
 
-        private void RefreshBoard()
+        internal void RefreshBoard()
         {
             if (_session == null || _boardRoot == null || _visualMapper == null) return;
             var garages = _session.GetGarages();
@@ -375,7 +375,7 @@ namespace GarageSort.Presentation
             UpdateHud();
         }
 
-        private void RenderTraffic(float alpha)
+        internal void RenderTraffic(float alpha)
         {
             if (_currentPoses == null || _visualMapper == null) return;
             alpha = Mathf.Clamp01(alpha);
@@ -398,12 +398,22 @@ namespace GarageSort.Presentation
         public bool GoalsSatisfied()
         {
             if (_session == null || !_session.IsWon || _currentLevel == null) return false;
-            foreach (var goal in _currentLevel.Goals)
+            // Garage admission assigns colors dynamically. A different completed color
+            // permutation is also a win when every authored color quota is satisfied.
+            var completedColors = new HashSet<CarColor>();
+            foreach (var garage in _session.GetGarages())
             {
-                var garage = _session.GetGarage(goal.GarageId);
-                if (!garage.IsSuccess || garage.Value.State != GarageState.Completed ||
-                    garage.Value.AssignedColor != goal.Color || garage.Value.Cars.Count != goal.Capacity)
+                if (garage.State != GarageState.Completed || !garage.AssignedColor.HasValue ||
+                    !completedColors.Add(garage.AssignedColor.Value))
                     return false;
+                bool matchesGoal = false;
+                foreach (var goal in _currentLevel.Goals)
+                    if (goal.Color == garage.AssignedColor.Value && goal.Capacity == garage.Cars.Count)
+                    {
+                        matchesGoal = true;
+                        break;
+                    }
+                if (!matchesGoal) return false;
             }
             return true;
         }

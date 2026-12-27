@@ -48,6 +48,8 @@ namespace GarageSort.Data
     {
         [SerializeField] private int _nodeIndex;
         [SerializeField] private int _garageId;
+        public int NodeIndex => _nodeIndex;
+        public int GarageId => _garageId;
         internal GarageEncounter ToRuntime() => new GarageEncounter(_nodeIndex, _garageId);
     }
 
@@ -59,6 +61,8 @@ namespace GarageSort.Data
         [SerializeField] private LevelGarageEncounterData[] _encounters = Array.Empty<LevelGarageEncounterData>();
         public int SourceGarageId => _sourceGarageId;
         public IReadOnlyList<int> SegmentIds => Array.AsReadOnly(_segmentIds ?? Array.Empty<int>());
+        public IReadOnlyList<LevelGarageEncounterData> Encounters =>
+            Array.AsReadOnly(_encounters ?? Array.Empty<LevelGarageEncounterData>());
 
         internal CirculationItinerary ToRuntime()
         {

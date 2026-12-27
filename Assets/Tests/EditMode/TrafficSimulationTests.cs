@@ -34,10 +34,13 @@ namespace GarageSort.Domain.Tests
                 var segments = Enumerable.Range(0, 4).Select(n => Ring[(start + n) % 4]).ToArray();
                 var stops = new List<GarageEncounter>();
                 if (encounters)
+                {
+                    stops.Add(new GarageEncounter(0, g.GarageId));
                     for (int n = 1; n < 4; n++)
                         for (int j = 0; j < garages.Length; j++)
                             if (nodes[j] == (start + n) % 4 + 1)
                                 stops.Add(new GarageEncounter(n, garages[j].GarageId));
+                }
                 return new CirculationItinerary(g.GarageId, segments, stops);
             }).ToArray();
             var result = BoardState.CreateWithTraffic(garages, roads, Settings(gateCapacity, entryCapacity), routes);
@@ -73,6 +76,86 @@ namespace GarageSort.Domain.Tests
                 $"{c.Release.Car.Id},{c.State},{c.SegmentId},{c.Progress},{c.RouteIndex},{c.Lap},{c.GateId},{c.DestinationGarageId}")) + "|" +
             string.Join(";", board.GetGarages().Select(g =>
                 $"{g.GarageId},{g.State},{g.AssignedColor}:" + string.Join(",", g.Cars.Select(c => c.Id))));
+
+        [TestCase(TrafficState.ReleaseStaged)]
+        [TestCase(TrafficState.OnRoad)]
+        [TestCase(TrafficState.WaitingAtJunction)]
+        [TestCase(TrafficState.WaitingAtTrafficGate)]
+        [TestCase(TrafficState.WaitingForGarageEntry)]
+        [TestCase(TrafficState.EnteringGarage)]
+        public void RestartFromEachTrafficPhaseRestoresInitialBoard(TrafficState phase)
+        {
+            BoardState Make() => phase == TrafficState.WaitingAtTrafficGate
+                ? Create(new[] {
+                    Garage(1, 4, GarageState.Filling, CarColor.Blue, Blue(1), Blue(2), Blue(3)),
+                    Garage(101, 2, GarageState.Filling, CarColor.Red, Red(101))
+                }, new[] { 1, 2 }, gate: true)
+                : JunctionBoard(blockSecond: phase == TrafficState.WaitingAtJunction);
+            var board = Make();
+            string initial = State(board);
+            Assert.That(board.ReleaseBatch(1).IsSuccess, Is.True);
+            Until(board, () => board.GetTrafficCars().Any(c => c.State == phase));
+            var restarted = board.Restart();
+            Assert.That(State(restarted), Is.EqualTo(initial));
+            Assert.That(restarted.GetTrafficCars(), Is.Empty);
+            foreach (var garage in restarted.GetGarages())
+                Assert.That(restarted.GetReservationCount(garage.GarageId), Is.Zero);
+            Assert.That(restarted.ReleaseBatch(1).IsSuccess, Is.True);
+            var fresh = Make();
+            Assert.That(fresh.ReleaseBatch(1).IsSuccess, Is.True);
+            for (int i = 0; i < 30; i++)
+            {
+                Tick(restarted);
+                Tick(fresh);
+                Assert.That(State(restarted), Is.EqualTo(State(fresh)));
+            }
+        }
+
+        [Test]
+        public void LongRunningCongestionIsDeterministicAndRestartsCleanly()
+        {
+            BoardState Make(bool encounters) => Create(new[] {
+                Garage(1, 4, GarageState.Filling, CarColor.Blue, Blue(1), Blue(2), Blue(3)),
+                Garage(2, 4, GarageState.Filling, CarColor.Blue, Blue(4), Blue(5)),
+                Garage(101, 2, GarageState.Filling, CarColor.Red, Red(101)),
+                Garage(3, 4, GarageState.Filling, CarColor.Red, Red(6))
+            }, new[] { 1, 2, 4, 1 }, gate: true, gateCapacity: 2, entryCapacity: 1, encounters: encounters);
+            foreach (bool encounters in new[] { false, true })
+            {
+                var a = Make(encounters);
+                var b = Make(encounters);
+                string initial = State(a);
+                foreach (int id in new[] { 1, 2, 3 })
+                {
+                    Assert.That(a.ReleaseBatch(id).IsSuccess, Is.True);
+                    Assert.That(b.ReleaseBatch(id).IsSuccess, Is.True);
+                }
+                for (int tick = 0; tick < 5000; tick++)
+                {
+                    Tick(a); Tick(b);
+                    if (tick % 25 != 0) continue;
+                    Assert.That(State(a), Is.EqualTo(State(b)));
+                    Ownership(a, 1, 2, 3, 4, 5, 6, 101);
+                    foreach (var lane in a.GetTrafficCars().Where(c => c.SegmentId.HasValue).GroupBy(c => c.SegmentId))
+                    {
+                        var progress = lane.Select(c => c.Progress).OrderBy(p => p).ToArray();
+                        for (int i = 1; i < progress.Length; i++)
+                            Assert.That(progress[i] - progress[i - 1], Is.GreaterThanOrEqualTo(2));
+                    }
+                    foreach (var queue in a.GetTrafficCars().Where(c => c.WaitingQueueRank.HasValue)
+                        .GroupBy(c => (c.State == TrafficState.WaitingAtTrafficGate ? 0 :
+                            c.DestinationGarageId.HasValue ? 1 : 2, c.WaitingQueueId)))
+                        Assert.That(queue.Select(c => c.WaitingQueueRank.Value).OrderBy(r => r),
+                            Is.EqualTo(Enumerable.Range(0, queue.Count())));
+                }
+                var restarted = a.Restart();
+                Assert.That(State(restarted), Is.EqualTo(initial));
+                Assert.That(restarted.GetTrafficCars(), Is.Empty);
+                foreach (var garage in restarted.GetGarages())
+                    Assert.That(restarted.GetReservationCount(garage.GarageId), Is.Zero);
+                Ownership(restarted, 1, 2, 3, 4, 5, 6, 101);
+            }
+        }
 
         [Test]
         public void TrafficConfigurationRejectsInvalidDistancesAndIncompleteLoops()
@@ -125,7 +208,7 @@ namespace GarageSort.Domain.Tests
         }
 
         [Test]
-        public void EncounterOrderSkipsOriginAndRetriesOnLaterLaps()
+        public void EncounterOrderUsesFirstEligibleGarageAndAllowsOriginOnReturn()
         {
             var board = Create(new[] {
                 Garage(1, 2, GarageState.Filling, CarColor.Red, Red(1)),
@@ -143,12 +226,56 @@ namespace GarageSort.Domain.Tests
                 Garage(2, 2, GarageState.Filling, CarColor.Blue, Blue(2))
             }, new[] { 1, 2 });
             looping.ReleaseBatch(1);
-            Until(looping, () => looping.GetTrafficCars().Any(c => c.Lap >= 2));
-            Assert.That(looping.GetGarage(1).Value.Cars.Count, Is.Zero);
+            Until(looping, () => looping.GetGarage(1).Value.Cars.Any(c => c.Id == 1));
+            Assert.That(looping.GetGarage(1).Value.AssignedColor, Is.EqualTo(CarColor.Red));
             looping.ReleaseBatch(2);
-            Until(looping, () => looping.GetGarage(1).Value.Cars.Any(c => c.Id == 2) ||
-                looping.GetGarage(2).Value.Cars.Any(c => c.Id == 1));
+            Until(looping, () => looping.GetGarage(2).Value.Cars.Any(c => c.Id == 2));
             Ownership(looping, 1, 2);
+        }
+
+        [Test]
+        public void RejectedOriginIsRetriedOnLaterLaps()
+        {
+            var board = Create(new[] {
+                Garage(1, 2, GarageState.Filling, CarColor.Red, Red(1)),
+                Garage(2, 2, GarageState.Filling, CarColor.Blue, Blue(2))
+            }, new[] { 1, 2 });
+            Assert.That(board.ReleaseBatch(1).IsSuccess, Is.True);
+            Assert.That(board.TryReceive(1, Blue(99)).IsSuccess, Is.True);
+            Until(board, () => board.GetTrafficCars().Any(c => c.Release.Car.Id == 1 && c.Lap >= 2));
+            Assert.That(board.GetGarage(1).Value.Cars.Select(c => c.Id), Is.EqualTo(new[] { 99 }));
+            Assert.That(board.ReleaseBatch(1).IsSuccess, Is.True);
+            Until(board, () => board.GetGarage(1).Value.Cars.Any(c => c.Id == 1));
+            Assert.That(board.GetGarage(1).Value.AssignedColor, Is.EqualTo(CarColor.Red));
+            Ownership(board, 1, 2, 99);
+        }
+
+        [Test]
+        public void OriginIsEligibleOnlyAfterReturningToItineraryStart()
+        {
+            BoardState Make() => Create(new[] {
+                Garage(1, 4, GarageState.Filling, CarColor.Red, Red(1), Red(2)),
+                Garage(2, 2, GarageState.Filling, CarColor.Blue, Blue(3))
+            }, new[] { 1, 2 });
+            var board = Make();
+            var replay = Make();
+            foreach (var b in new[] { board, replay })
+            {
+                Assert.That(b.ReleaseBatch(1).IsSuccess, Is.True);
+                Tick(b, 5);
+                Assert.That(b.GetGarage(1).Value.Cars, Is.Empty);
+                Assert.That(b.GetTrafficCars().Count, Is.EqualTo(2));
+            }
+            Until(board, () => board.GetReservationCount(1) > 0);
+            Assert.That(board.GetGarage(1).Value.Cars, Is.Empty);
+            Until(board, () => board.GetGarage(1).Value.Cars.Count == 2);
+            Assert.That(board.GetGarage(1).Value.Cars.Select(c => c.Id), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(board.GetGarage(1).Value.AssignedColor, Is.EqualTo(CarColor.Red));
+            Tick(replay, (int)board.TrafficTick - 5);
+            Assert.That(State(replay), Is.EqualTo(State(board)));
+            var restarted = board.Restart();
+            Assert.That(State(restarted), Is.EqualTo(State(Make())));
+            Ownership(restarted, 1, 2, 3);
         }
 
         [Test]
@@ -179,12 +306,13 @@ namespace GarageSort.Domain.Tests
                 Garage(2, 4, GarageState.MixedSource, null, Red(2), Blue(3))
             }, new[] { 1, 2 });
             board.ReleaseBatch(1);
-            Tick(board, 60);
+            Tick(board, 12);
             Assert.That(board.GetGarage(2).Value.Cars.Select(c => c.Id), Is.EqualTo(new[] { 2, 3 }));
-            Assert.That(board.GetTrafficCars().Single().Lap, Is.GreaterThan(0));
+            Assert.That(board.GetTrafficCars().Single().Lap, Is.Zero);
+            Assert.That(board.TryReceive(1, Red(99)).IsSuccess, Is.True);
             board.ReleaseBatch(2);
             Until(board, () => board.GetGarage(2).Value.Cars.Any(c => c.Id == 1));
-            Ownership(board, 1, 2, 3);
+            Ownership(board, 1, 2, 3, 99);
         }
 
         private static BoardState JunctionBoard(bool blockSecond = false, int destinationCapacity = 1,
