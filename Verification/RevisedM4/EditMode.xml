@@ -1,0 +1,525 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="78" result="Passed" total="78" passed="78" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.4573287">
+  <test-suite type="TestSuite" id="1020" name="Garage Sort" fullname="Garage Sort" runstate="Runnable" testcasecount="78" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.457329" total="78" passed="78" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1110" name="GarageSort.Domain.EditModeTests.dll" fullname="D:/Unity Projects/Assignments/AiroClip/garage-sort/Library/ScriptAssemblies/GarageSort.Domain.EditModeTests.dll" runstate="Runnable" testcasecount="78" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.448151" total="78" passed="78" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="19816" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1111" name="GarageSort" fullname="GarageSort" runstate="Runnable" testcasecount="78" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.442898" total="78" passed="78" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1112" name="Domain" fullname="GarageSort.Domain" runstate="Runnable" testcasecount="78" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.438555" total="78" passed="78" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1113" name="Tests" fullname="GarageSort.Domain.Tests" runstate="Runnable" testcasecount="78" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.436030" total="78" passed="78" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1022" name="BatchReleaseTests" fullname="GarageSort.Domain.Tests.BatchReleaseTests" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.021470" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1032" name="ApplicationReleaseServiceExposesOnlyBatchRelease" fullname="GarageSort.Domain.Tests.BatchReleaseTests.ApplicationReleaseServiceExposesOnlyBatchRelease" methodname="ApplicationReleaseServiceExposesOnlyBatchRelease" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="1787624013" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.003813" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="AuthoredLevelsUseConfiguredStagingCapacityFour" fullname="GarageSort.Domain.Tests.BatchReleaseTests.AuthoredLevelsUseConfiguredStagingCapacityFour" methodname="AuthoredLevelsUseConfiguredStagingCapacityFour" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="1053373588" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.002377" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1030" name="CompletedGarageRejectsBatchReleaseWithoutMutation" fullname="GarageSort.Domain.Tests.BatchReleaseTests.CompletedGarageRejectsBatchReleaseWithoutMutation" methodname="CompletedGarageRejectsBatchReleaseWithoutMutation" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="2081127832" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.001780" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="DifferentGaragesCanReleaseBatchesWithStableBatchAndReleaseOrder" fullname="GarageSort.Domain.Tests.BatchReleaseTests.DifferentGaragesCanReleaseBatchesWithStableBatchAndReleaseOrder" methodname="DifferentGaragesCanReleaseBatchesWithStableBatchAndReleaseOrder" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="1734826215" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.001543" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="FillingBatchEmptiesGarageAndClearsAssignedColor" fullname="GarageSort.Domain.Tests.BatchReleaseTests.FillingBatchEmptiesGarageAndClearsAssignedColor" methodname="FillingBatchEmptiesGarageAndClearsAssignedColor" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="480243539" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000661" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="FullMixedSourceReleasesWholeExitRunUpToConfiguredStagingCapacity" fullname="GarageSort.Domain.Tests.BatchReleaseTests.FullMixedSourceReleasesWholeExitRunUpToConfiguredStagingCapacity" methodname="FullMixedSourceReleasesWholeExitRunUpToConfiguredStagingCapacity" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="1837414485" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000767" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="InsufficientStagingCapacityRejectsCompleteBatchWithoutMutation" fullname="GarageSort.Domain.Tests.BatchReleaseTests.InsufficientStagingCapacityRejectsCompleteBatchWithoutMutation" methodname="InsufficientStagingCapacityRejectsCompleteBatchWithoutMutation" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="2095789197" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000624" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1023" name="ReleaseBatchMovesSingleExitCarWithItsIdentity" fullname="GarageSort.Domain.Tests.BatchReleaseTests.ReleaseBatchMovesSingleExitCarWithItsIdentity" methodname="ReleaseBatchMovesSingleExitCarWithItsIdentity" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="703064214" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000448" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="ReleaseBatchStopsAtFirstDifferentColorAndPreservesDeeperQueueOrder" fullname="GarageSort.Domain.Tests.BatchReleaseTests.ReleaseBatchStopsAtFirstDifferentColorAndPreservesDeeperQueueOrder" methodname="ReleaseBatchStopsAtFirstDifferentColorAndPreservesDeeperQueueOrder" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="61421622" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000451" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="RestartRestoresExactGarageQueuesAndClearsStagingAndSequences" fullname="GarageSort.Domain.Tests.BatchReleaseTests.RestartRestoresExactGarageQueuesAndClearsStagingAndSequences" methodname="RestartRestoresExactGarageQueuesAndClearsStagingAndSequences" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="878775445" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000778" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="StagedCarCannotAlsoBeReceivedIntoAGarage" fullname="GarageSort.Domain.Tests.BatchReleaseTests.StagedCarCannotAlsoBeReceivedIntoAGarage" methodname="StagedCarCannotAlsoBeReceivedIntoAGarage" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="1619375519" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000894" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="StagingCapacityMustBePositiveAndIsConfigurablePerGarage" fullname="GarageSort.Domain.Tests.BatchReleaseTests.StagingCapacityMustBePositiveAndIsConfigurablePerGarage" methodname="StagingCapacityMustBePositiveAndIsConfigurablePerGarage" classname="GarageSort.Domain.Tests.BatchReleaseTests" runstate="Runnable" seed="516062274" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000399" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1035" name="BoardStateTests" fullname="GarageSort.Domain.Tests.BoardStateTests" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.013853" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1047" name="BoardRejectsReceivingCarAlreadyPresentElsewhere" fullname="GarageSort.Domain.Tests.BoardStateTests.BoardRejectsReceivingCarAlreadyPresentElsewhere" methodname="BoardRejectsReceivingCarAlreadyPresentElsewhere" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="382974139" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.001014" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="CompletedInitialConfigurationRequiresCapacityUniformityAndMatchingAssignment" fullname="GarageSort.Domain.Tests.BoardStateTests.CompletedInitialConfigurationRequiresCapacityUniformityAndMatchingAssignment" methodname="CompletedInitialConfigurationRequiresCapacityUniformityAndMatchingAssignment" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="901906120" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000945" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1037" name="CreateRejectsDuplicateCarIdsAcrossGarages" fullname="GarageSort.Domain.Tests.BoardStateTests.CreateRejectsDuplicateCarIdsAcrossGarages" methodname="CreateRejectsDuplicateCarIdsAcrossGarages" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="442901035" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000389" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="CreateRejectsDuplicateGarageIds" fullname="GarageSort.Domain.Tests.BoardStateTests.CreateRejectsDuplicateGarageIds" methodname="CreateRejectsDuplicateGarageIds" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="1734964209" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000250" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="CreateRejectsInvalidAssignedColor" fullname="GarageSort.Domain.Tests.BoardStateTests.CreateRejectsInvalidAssignedColor" methodname="CreateRejectsInvalidAssignedColor" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="856565569" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000276" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1038" name="CreateRejectsInvalidCarColor" fullname="GarageSort.Domain.Tests.BoardStateTests.CreateRejectsInvalidCarColor" methodname="CreateRejectsInvalidCarColor" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="474030937" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000225" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1040" name="CreateRejectsUnsupportedLockedState" fullname="GarageSort.Domain.Tests.BoardStateTests.CreateRejectsUnsupportedLockedState" methodname="CreateRejectsUnsupportedLockedState" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="1991620726" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000212" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="EmptyInitialConfigurationRequiresNoCarsAndNoColor" fullname="GarageSort.Domain.Tests.BoardStateTests.EmptyInitialConfigurationRequiresNoCarsAndNoColor" methodname="EmptyInitialConfigurationRequiresNoCarsAndNoColor" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="862720803" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000264" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="FailedBoardReceiveDoesNotMutateState" fullname="GarageSort.Domain.Tests.BoardStateTests.FailedBoardReceiveDoesNotMutateState" methodname="FailedBoardReceiveDoesNotMutateState" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="1062140616" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000713" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="FillingInitialConfigurationRequiresMatchingAssignedColor" fullname="GarageSort.Domain.Tests.BoardStateTests.FillingInitialConfigurationRequiresMatchingAssignedColor" methodname="FillingInitialConfigurationRequiresMatchingAssignedColor" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="1311562619" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000246" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="FullUniformInitialFillingOrMixedSourceMustBeAuthoredCompleted" fullname="GarageSort.Domain.Tests.BoardStateTests.FullUniformInitialFillingOrMixedSourceMustBeAuthoredCompleted" methodname="FullUniformInitialFillingOrMixedSourceMustBeAuthoredCompleted" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="189868386" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000251" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="GarageAndBoardSnapshotsDoNotExposeMutableCollections" fullname="GarageSort.Domain.Tests.BoardStateTests.GarageAndBoardSnapshotsDoNotExposeMutableCollections" methodname="GarageAndBoardSnapshotsDoNotExposeMutableCollections" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="1926740483" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.001901" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="GarageConfigurationCopiesInputCollection" fullname="GarageSort.Domain.Tests.BoardStateTests.GarageConfigurationCopiesInputCollection" methodname="GarageConfigurationCopiesInputCollection" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="319932999" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000287" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="MixedSourceInitialConfigurationRequiresCarsAndNoColor" fullname="GarageSort.Domain.Tests.BoardStateTests.MixedSourceInitialConfigurationRequiresCarsAndNoColor" methodname="MixedSourceInitialConfigurationRequiresCarsAndNoColor" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="1321445776" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000270" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1049" name="RestartedBoardDoesNotShareMutableQueuesWithPreviousSession" fullname="GarageSort.Domain.Tests.BoardStateTests.RestartedBoardDoesNotShareMutableQueuesWithPreviousSession" methodname="RestartedBoardDoesNotShareMutableQueuesWithPreviousSession" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="426827449" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000429" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1048" name="RestartRestoresExactInitialGarageStatesColorsCapacitiesAndQueueOrder" fullname="GarageSort.Domain.Tests.BoardStateTests.RestartRestoresExactInitialGarageStatesColorsCapacitiesAndQueueOrder" methodname="RestartRestoresExactInitialGarageStatesColorsCapacitiesAndQueueOrder" classname="GarageSort.Domain.Tests.BoardStateTests" runstate="Runnable" seed="460287262" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.000612" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1052" name="GameplaySessionTests" fullname="GarageSort.Domain.Tests.GameplaySessionTests" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.283362" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1062" name="CapacityBlockedBatchDoesNotMutateSession" fullname="GarageSort.Domain.Tests.GameplaySessionTests.CapacityBlockedBatchDoesNotMutateSession" methodname="CapacityBlockedBatchDoesNotMutateSession" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="2029020896" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.004181" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1063" name="LevelThreeGarageFiveWaitsAtGateAndResumesInOrder" fullname="GarageSort.Domain.Tests.GameplaySessionTests.LevelThreeGarageFiveWaitsAtGateAndResumesInOrder" methodname="LevelThreeGarageFiveWaitsAtGateAndResumesInOrder" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="257313471" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.006929" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1061" name="ParkedCarsResolveToTheSameGarageBatchAndInvalidCommandsLeaveStateUnchanged" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ParkedCarsResolveToTheSameGarageBatchAndInvalidCommandsLeaveStateUnchanged" methodname="ParkedCarsResolveToTheSameGarageBatchAndInvalidCommandsLeaveStateUnchanged" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="550052820" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.003442" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1056" name="ProductionSessionStartsFromAuthoredState" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionSessionStartsFromAuthoredState" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.023688" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1053" name="ProductionSessionStartsFromAuthoredState(1)" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionSessionStartsFromAuthoredState(1)" methodname="ProductionSessionStartsFromAuthoredState" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="2025738956" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.005641" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1054" name="ProductionSessionStartsFromAuthoredState(2)" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionSessionStartsFromAuthoredState(2)" methodname="ProductionSessionStartsFromAuthoredState" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="166294122" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.003026" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1055" name="ProductionSessionStartsFromAuthoredState(3)" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionSessionStartsFromAuthoredState(3)" methodname="ProductionSessionStartsFromAuthoredState" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="2067078383" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.003800" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1060" name="ProductionWinningSequenceReplaysAndRestartsExactly" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionWinningSequenceReplaysAndRestartsExactly" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.241461" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1057" name="ProductionWinningSequenceReplaysAndRestartsExactly(1)" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionWinningSequenceReplaysAndRestartsExactly(1)" methodname="ProductionWinningSequenceReplaysAndRestartsExactly" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="1117173279" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.035185" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1058" name="ProductionWinningSequenceReplaysAndRestartsExactly(2)" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionWinningSequenceReplaysAndRestartsExactly(2)" methodname="ProductionWinningSequenceReplaysAndRestartsExactly" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="2076847327" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:18Z" duration="0.078389" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1059" name="ProductionWinningSequenceReplaysAndRestartsExactly(3)" fullname="GarageSort.Domain.Tests.GameplaySessionTests.ProductionWinningSequenceReplaysAndRestartsExactly(3)" methodname="ProductionWinningSequenceReplaysAndRestartsExactly" classname="GarageSort.Domain.Tests.GameplaySessionTests" runstate="Runnable" seed="722432861" result="Passed" start-time="2026-12-25 07:13:18Z" end-time="2026-12-25 07:13:19Z" duration="0.125589" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestFixture" id="1064" name="GarageDomainTests" fullname="GarageSort.Domain.Tests.GarageDomainTests" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" testcasecount="19" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.018278" total="19" passed="19" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1077" name="CompletedGarageRejectsReceiveAndReleaseWithoutMutation" fullname="GarageSort.Domain.Tests.GarageDomainTests.CompletedGarageRejectsReceiveAndReleaseWithoutMutation" methodname="CompletedGarageRejectsReceiveAndReleaseWithoutMutation" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="211271398" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001007" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1065" name="EmptyGarageAcceptsAnyValidColorAndAssignsIt" fullname="GarageSort.Domain.Tests.GarageDomainTests.EmptyGarageAcceptsAnyValidColorAndAssignsIt" methodname="EmptyGarageAcceptsAnyValidColorAndAssignsIt" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1925019717" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000512" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1078" name="EmptyGarageBatchReleaseFails" fullname="GarageSort.Domain.Tests.GarageDomainTests.EmptyGarageBatchReleaseFails" methodname="EmptyGarageBatchReleaseFails" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="2026255438" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000458" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="EmptyGarageWithCapacityOneCompletesWhenFirstCarArrives" fullname="GarageSort.Domain.Tests.GarageDomainTests.EmptyGarageWithCapacityOneCompletesWhenFirstCarArrives" methodname="EmptyGarageWithCapacityOneCompletesWhenFirstCarArrives" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="407394692" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000333" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1066" name="FillingGarageAcceptsMatchingColorAtFarEnd" fullname="GarageSort.Domain.Tests.GarageDomainTests.FillingGarageAcceptsMatchingColorAtFarEnd" methodname="FillingGarageAcceptsMatchingColorAtFarEnd" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1372455673" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000306" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1067" name="FillingGarageRejectsDifferentColorWithoutMutation" fullname="GarageSort.Domain.Tests.GarageDomainTests.FillingGarageRejectsDifferentColorWithoutMutation" methodname="FillingGarageRejectsDifferentColorWithoutMutation" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1792685812" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000311" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1068" name="FillingReceiveAppendsFarEndAndKeepsExitNearestOrder" fullname="GarageSort.Domain.Tests.GarageDomainTests.FillingReceiveAppendsFarEndAndKeepsExitNearestOrder" methodname="FillingReceiveAppendsFarEndAndKeepsExitNearestOrder" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="931439829" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000836" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="FullUniformFillingGarageCompletesAndKeepsAssignedColor" fullname="GarageSort.Domain.Tests.GarageDomainTests.FullUniformFillingGarageCompletesAndKeepsAssignedColor" methodname="FullUniformFillingGarageCompletesAndKeepsAssignedColor" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1785191327" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000406" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1075" name="FullUniformMixedSourceCompletesAndAssignsUniformColor" fullname="GarageSort.Domain.Tests.GarageDomainTests.FullUniformMixedSourceCompletesAndAssignsUniformColor" methodname="FullUniformMixedSourceCompletesAndAssignsUniformColor" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="642942481" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000417" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1083" name="GarageRejectsDuplicateCarIdInItsInitialQueue" fullname="GarageSort.Domain.Tests.GarageDomainTests.GarageRejectsDuplicateCarIdInItsInitialQueue" methodname="GarageRejectsDuplicateCarIdInItsInitialQueue" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="2123343878" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000392" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1082" name="GarageRejectsInitialOccupancyAboveCapacity" fullname="GarageSort.Domain.Tests.GarageDomainTests.GarageRejectsInitialOccupancyAboveCapacity" methodname="GarageRejectsInitialOccupancyAboveCapacity" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="59817695" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000380" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1084" name="GarageRejectsInvalidIncomingColorWithoutMutation" fullname="GarageSort.Domain.Tests.GarageDomainTests.GarageRejectsInvalidIncomingColorWithoutMutation" methodname="GarageRejectsInvalidIncomingColorWithoutMutation" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="984466182" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000424" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1081" name="GarageRejectsNonpositiveCapacity" fullname="GarageSort.Domain.Tests.GarageDomainTests.GarageRejectsNonpositiveCapacity" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.002243" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1079" name="GarageRejectsNonpositiveCapacity(0)" fullname="GarageSort.Domain.Tests.GarageDomainTests.GarageRejectsNonpositiveCapacity(0)" methodname="GarageRejectsNonpositiveCapacity" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="988953011" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000436" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1080" name="GarageRejectsNonpositiveCapacity(-1)" fullname="GarageSort.Domain.Tests.GarageDomainTests.GarageRejectsNonpositiveCapacity(-1)" methodname="GarageRejectsNonpositiveCapacity" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="642592415" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000126" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1070" name="MixedSourceAcceptsNextToExitColorAndAppendsFarEnd" fullname="GarageSort.Domain.Tests.GarageDomainTests.MixedSourceAcceptsNextToExitColorAndAppendsFarEnd" methodname="MixedSourceAcceptsNextToExitColorAndAppendsFarEnd" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1817514764" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000587" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="MixedSourceNextToExitValidationUsesNewHeadAfterRelease" fullname="GarageSort.Domain.Tests.GarageDomainTests.MixedSourceNextToExitValidationUsesNewHeadAfterRelease" methodname="MixedSourceNextToExitValidationUsesNewHeadAfterRelease" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1833707067" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000510" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1071" name="MixedSourceRejectsColorPresentDeeperWhenItDiffersFromExitCar" fullname="GarageSort.Domain.Tests.GarageDomainTests.MixedSourceRejectsColorPresentDeeperWhenItDiffersFromExitCar" methodname="MixedSourceRejectsColorPresentDeeperWhenItDiffersFromExitCar" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1111799112" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000456" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1069" name="ReleasingLastFillingCarReturnsGarageToEmptyAndClearsColor" fullname="GarageSort.Domain.Tests.GarageDomainTests.ReleasingLastFillingCarReturnsGarageToEmptyAndClearsColor" methodname="ReleasingLastFillingCarReturnsGarageToEmptyAndClearsColor" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="1746326625" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000553" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="ReleasingLastMixedSourceCarReturnsGarageToEmpty" fullname="GarageSort.Domain.Tests.GarageDomainTests.ReleasingLastMixedSourceCarReturnsGarageToEmpty" methodname="ReleasingLastMixedSourceCarReturnsGarageToEmpty" classname="GarageSort.Domain.Tests.GarageDomainTests" runstate="Runnable" seed="2042457515" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000453" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1085" name="LevelDefinitionTests" fullname="GarageSort.Domain.Tests.LevelDefinitionTests" classname="GarageSort.Domain.Tests.LevelDefinitionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.016689" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1086" name="AllAuthoredLevelAssetsLoadAndPassStructuralValidation" fullname="GarageSort.Domain.Tests.LevelDefinitionTests.AllAuthoredLevelAssetsLoadAndPassStructuralValidation" methodname="AllAuthoredLevelAssetsLoadAndPassStructuralValidation" classname="GarageSort.Domain.Tests.LevelDefinitionTests" runstate="Runnable" seed="1975205892" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.003871" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1088" name="LevelDefinitionRejectsInvalidInitialAssignedColorCapacityAndIdentifiers" fullname="GarageSort.Domain.Tests.LevelDefinitionTests.LevelDefinitionRejectsInvalidInitialAssignedColorCapacityAndIdentifiers" methodname="LevelDefinitionRejectsInvalidInitialAssignedColorCapacityAndIdentifiers" classname="GarageSort.Domain.Tests.LevelDefinitionTests" runstate="Runnable" seed="1678318495" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.006604" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="LevelThreeGarageFiveRoutesAllCrossConfiguredGate" fullname="GarageSort.Domain.Tests.LevelDefinitionTests.LevelThreeGarageFiveRoutesAllCrossConfiguredGate" methodname="LevelThreeGarageFiveRoutesAllCrossConfiguredGate" classname="GarageSort.Domain.Tests.LevelDefinitionTests" runstate="Runnable" seed="779849500" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.003563" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1089" name="RoadNetworkValidationTests" fullname="GarageSort.Domain.Tests.RoadNetworkValidationTests" classname="GarageSort.Domain.Tests.RoadNetworkValidationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.009795" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1095" name="BoardCreationStillRequiresDirectGarageNodeBindings" fullname="GarageSort.Domain.Tests.RoadNetworkValidationTests.BoardCreationStillRequiresDirectGarageNodeBindings" methodname="BoardCreationStillRequiresDirectGarageNodeBindings" classname="GarageSort.Domain.Tests.RoadNetworkValidationTests" runstate="Runnable" seed="197810571" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.003228" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="FixedRouteSupportsMultipleDirectGarageNodeConnections" fullname="GarageSort.Domain.Tests.RoadNetworkValidationTests.FixedRouteSupportsMultipleDirectGarageNodeConnections" methodname="FixedRouteSupportsMultipleDirectGarageNodeConnections" classname="GarageSort.Domain.Tests.RoadNetworkValidationTests" runstate="Runnable" seed="1740631945" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000766" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1090" name="RoadGraphRejectsDuplicateNodeIdsAndMissingSegmentEndpoints" fullname="GarageSort.Domain.Tests.RoadNetworkValidationTests.RoadGraphRejectsDuplicateNodeIdsAndMissingSegmentEndpoints" methodname="RoadGraphRejectsDuplicateNodeIdsAndMissingSegmentEndpoints" classname="GarageSort.Domain.Tests.RoadNetworkValidationTests" runstate="Runnable" seed="1819397816" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000386" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1093" name="RoadNetworkRejectsDuplicateDirectedRoutePair" fullname="GarageSort.Domain.Tests.RoadNetworkValidationTests.RoadNetworkRejectsDuplicateDirectedRoutePair" methodname="RoadNetworkRejectsDuplicateDirectedRoutePair" classname="GarageSort.Domain.Tests.RoadNetworkValidationTests" runstate="Runnable" seed="240616247" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000659" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1091" name="RoadNetworkRejectsMissingRouteReferences" fullname="GarageSort.Domain.Tests.RoadNetworkValidationTests.RoadNetworkRejectsMissingRouteReferences" methodname="RoadNetworkRejectsMissingRouteReferences" classname="GarageSort.Domain.Tests.RoadNetworkValidationTests" runstate="Runnable" seed="1026478636" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000451" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1092" name="RoadNetworkRejectsWrongDirectedConnectivityAndGarageEndpoints" fullname="GarageSort.Domain.Tests.RoadNetworkValidationTests.RoadNetworkRejectsWrongDirectedConnectivityAndGarageEndpoints" methodname="RoadNetworkRejectsWrongDirectedConnectivityAndGarageEndpoints" classname="GarageSort.Domain.Tests.RoadNetworkValidationTests" runstate="Runnable" seed="554710811" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000490" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1096" name="TrafficSimulationTests" fullname="GarageSort.Domain.Tests.TrafficSimulationTests" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.067052" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1103" name="BlockedNextSegmentWaitsWithoutRerouting" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.BlockedNextSegmentWaitsWithoutRerouting" methodname="BlockedNextSegmentWaitsWithoutRerouting" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="2095419066" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.006250" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1109" name="ClosedGateQueuesFifoAndRestartClearsTrafficAndReservations" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.ClosedGateQueuesFifoAndRestartClearsTrafficAndReservations" methodname="ClosedGateQueuesFifoAndRestartClearsTrafficAndReservations" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="37670970" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.009767" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1100" name="EmptyReservationLocksColorAndFinalSlotUntilCommit" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.EmptyReservationLocksColorAndFinalSlotUntilCommit" methodname="EmptyReservationLocksColorAndFinalSlotUntilCommit" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="798120610" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001208" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1099" name="EncounterOrderSkipsOriginAndRetriesOnLaterLaps" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.EncounterOrderSkipsOriginAndRetriesOnLaterLaps" methodname="EncounterOrderSkipsOriginAndRetriesOnLaterLaps" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="1881343260" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001995" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1106" name="EntryHoldingCapacityLimitsReservationsEvenWithFreeGarageSlots" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.EntryHoldingCapacityLimitsReservationsEvenWithFreeGarageSlots" methodname="EntryHoldingCapacityLimitsReservationsEvenWithFreeGarageSlots" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="580240503" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.000799" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1108" name="FullGateHoldingLeavesFollowingCarsOnTheRoad" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.FullGateHoldingLeavesFollowingCarsOnTheRoad" methodname="FullGateHoldingLeavesFollowingCarsOnTheRoad" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="712491079" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001777" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1104" name="JunctionRemainsOccupiedUntilCarClearsItsLogicalZone" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.JunctionRemainsOccupiedUntilCarClearsItsLogicalZone" methodname="JunctionRemainsOccupiedUntilCarClearsItsLogicalZone" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="1734599152" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.002199" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1102" name="JunctionUsesAuthoredPriorityAndOnlyOneCarEntersConflictZone" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.JunctionUsesAuthoredPriorityAndOnlyOneCarEntersConflictZone" methodname="JunctionUsesAuthoredPriorityAndOnlyOneCarEntersConflictZone" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="1583733008" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001408" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1101" name="MixedSourceReservationUsesNextExitColor" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.MixedSourceReservationUsesNextExitColor" methodname="MixedSourceReservationUsesNextExitColor" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="1911267212" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001908" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1098" name="MultipleCarsKeepUniqueOwnershipAndDeterministicPositionsAcrossTicks" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.MultipleCarsKeepUniqueOwnershipAndDeterministicPositionsAcrossTicks" methodname="MultipleCarsKeepUniqueOwnershipAndDeterministicPositionsAcrossTicks" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="1198813903" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.028262" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1107" name="ReservedMixedSourceAdmissionSurvivesExitColorChange" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.ReservedMixedSourceAdmissionSurvivesExitColorChange" methodname="ReservedMixedSourceAdmissionSurvivesExitColorChange" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="1228605799" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001481" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1105" name="SimultaneousArrivalsReserveOnlyOneFinalSlot" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.SimultaneousArrivalsReserveOnlyOneFinalSlot" methodname="SimultaneousArrivalsReserveOnlyOneFinalSlot" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="1735253709" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001531" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1097" name="TrafficConfigurationRejectsInvalidDistancesAndIncompleteLoops" fullname="GarageSort.Domain.Tests.TrafficSimulationTests.TrafficConfigurationRejectsInvalidDistancesAndIncompleteLoops" methodname="TrafficConfigurationRejectsInvalidDistancesAndIncompleteLoops" classname="GarageSort.Domain.Tests.TrafficSimulationTests" runstate="Runnable" seed="759132854" result="Passed" start-time="2026-12-25 07:13:19Z" end-time="2026-12-25 07:13:19Z" duration="0.001377" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: Logs/RevisedM4.EditMode.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

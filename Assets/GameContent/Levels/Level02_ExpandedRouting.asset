@@ -1,0 +1,561 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac503127a544c29b80b4d2b4aab1ce9, type: 3}
+  m_Name: Level02_ExpandedRouting
+  m_EditorClassIdentifier: 
+  _levelId: 2
+  _displayName: "Expanded Routing"
+  _intendedDifficulty: "Intermediate"
+  _teaches: "Plan across an extended loop while preserving each source queue."
+  _colors:
+  - 0
+  - 1
+  - 2
+  - 3
+  _garages:
+  - _garageId: 1
+    _capacity: 4
+    _releaseStagingCapacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 1
+      _color: 0
+    - _id: 2
+      _color: 1
+    - _id: 3
+      _color: 0
+    - _id: 4
+      _color: 1
+  - _garageId: 2
+    _capacity: 4
+    _releaseStagingCapacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 5
+      _color: 2
+    - _id: 6
+      _color: 3
+    - _id: 7
+      _color: 2
+    - _id: 8
+      _color: 3
+  - _garageId: 3
+    _capacity: 4
+    _releaseStagingCapacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 9
+      _color: 1
+    - _id: 10
+      _color: 2
+    - _id: 11
+      _color: 1
+    - _id: 12
+      _color: 2
+  - _garageId: 4
+    _capacity: 4
+    _releaseStagingCapacity: 4
+    _initialState: 1
+    _hasAssignedColor: 0
+    _assignedColor: 0
+    _initialCars:
+    - _id: 13
+      _color: 3
+    - _id: 14
+      _color: 0
+    - _id: 15
+      _color: 3
+    - _id: 16
+      _color: 0
+  _roadNodes:
+  - _id: 1
+    _hasPosition: 1
+    _position: {x: -2.3, y: 9.6}
+  - _id: 2
+    _hasPosition: 1
+    _position: {x: -2.3, y: 3.2}
+  - _id: 3
+    _hasPosition: 1
+    _position: {x: -2.3, y: -3.2}
+  - _id: 4
+    _hasPosition: 1
+    _position: {x: -2.3, y: -9.6}
+  - _id: 5
+    _hasPosition: 1
+    _position: {x: 2.3, y: -9.6}
+  - _id: 6
+    _hasPosition: 1
+    _position: {x: 2.3, y: -3.2}
+  - _id: 7
+    _hasPosition: 1
+    _position: {x: 2.3, y: 3.2}
+  - _id: 8
+    _hasPosition: 1
+    _position: {x: 2.3, y: 9.6}
+  - _id: 9
+    _hasPosition: 1
+    _position: {x: -2.3, y: 6.4}
+  - _id: 10
+    _hasPosition: 1
+    _position: {x: -2.3, y: -6.4}
+  _roadSegments:
+  - _id: 201
+    _fromNodeId: 1
+    _toNodeId: 9
+    _isBlocked: 0
+  - _id: 202
+    _fromNodeId: 9
+    _toNodeId: 2
+    _isBlocked: 0
+  - _id: 203
+    _fromNodeId: 2
+    _toNodeId: 3
+    _isBlocked: 0
+  - _id: 204
+    _fromNodeId: 3
+    _toNodeId: 10
+    _isBlocked: 0
+  - _id: 205
+    _fromNodeId: 10
+    _toNodeId: 4
+    _isBlocked: 0
+  - _id: 206
+    _fromNodeId: 4
+    _toNodeId: 5
+    _isBlocked: 0
+  - _id: 207
+    _fromNodeId: 5
+    _toNodeId: 6
+    _isBlocked: 0
+  - _id: 208
+    _fromNodeId: 6
+    _toNodeId: 7
+    _isBlocked: 0
+  - _id: 209
+    _fromNodeId: 7
+    _toNodeId: 8
+    _isBlocked: 0
+  - _id: 210
+    _fromNodeId: 8
+    _toNodeId: 1
+    _isBlocked: 0
+  _garageConnections:
+  - _garageId: 1
+    _entryNodeIds:
+    - 1
+    _exitNodeIds:
+    - 1
+  - _garageId: 2
+    _entryNodeIds:
+    - 3
+    _exitNodeIds:
+    - 3
+  - _garageId: 3
+    _entryNodeIds:
+    - 5
+    _exitNodeIds:
+    - 5
+  - _garageId: 4
+    _entryNodeIds:
+    - 7
+    _exitNodeIds:
+    - 7
+  _routes:
+  - _sourceGarageId: 1
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 1
+    - 9
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 201
+    - 202
+    - 203
+  - _sourceGarageId: 1
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 1
+    - 9
+    - 2
+    - 3
+    - 10
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 201
+    - 202
+    - 203
+    - 204
+    - 205
+    - 206
+  - _sourceGarageId: 1
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 1
+    - 9
+    - 2
+    - 3
+    - 10
+    - 4
+    - 5
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 201
+    - 202
+    - 203
+    - 204
+    - 205
+    - 206
+    - 207
+    - 208
+  - _sourceGarageId: 2
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 3
+    - 10
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 1
+    _orderedSegmentIds:
+    - 204
+    - 205
+    - 206
+    - 207
+    - 208
+    - 209
+    - 210
+  - _sourceGarageId: 2
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 3
+    - 10
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 204
+    - 205
+    - 206
+  - _sourceGarageId: 2
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 3
+    - 10
+    - 4
+    - 5
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 204
+    - 205
+    - 206
+    - 207
+    - 208
+  - _sourceGarageId: 3
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 1
+    _orderedSegmentIds:
+    - 207
+    - 208
+    - 209
+    - 210
+  - _sourceGarageId: 3
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 1
+    - 9
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 207
+    - 208
+    - 209
+    - 210
+    - 201
+    - 202
+    - 203
+  - _sourceGarageId: 3
+    _destinationGarageId: 4
+    _orderedNodeIds:
+    - 5
+    - 6
+    - 7
+    _orderedSegmentIds:
+    - 207
+    - 208
+  - _sourceGarageId: 4
+    _destinationGarageId: 1
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 1
+    _orderedSegmentIds:
+    - 209
+    - 210
+  - _sourceGarageId: 4
+    _destinationGarageId: 2
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 1
+    - 9
+    - 2
+    - 3
+    _orderedSegmentIds:
+    - 209
+    - 210
+    - 201
+    - 202
+    - 203
+  - _sourceGarageId: 4
+    _destinationGarageId: 3
+    _orderedNodeIds:
+    - 7
+    - 8
+    - 1
+    - 9
+    - 2
+    - 3
+    - 10
+    - 4
+    - 5
+    _orderedSegmentIds:
+    - 209
+    - 210
+    - 201
+    - 202
+    - 203
+    - 204
+    - 205
+    - 206
+  _trafficGates: []
+  _goals:
+  - _garageId: 1
+    _color: 1
+    _capacity: 4
+  - _garageId: 2
+    _color: 0
+    _capacity: 4
+  - _garageId: 3
+    _color: 3
+    _capacity: 4
+  - _garageId: 4
+    _color: 2
+    _capacity: 4
+  _traffic:
+    _segments:
+    - _segmentId: 201
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 202
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 203
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 204
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 205
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 206
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 207
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 208
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 209
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    - _segmentId: 210
+      _length: 8
+      _capacity: 4
+      _incomingPriority: 0
+    _headway: 2
+    _endClearance: 1
+    _unitsPerTick: 1
+    _junctionZone: 2
+    _junctionCapacity: 1
+    _garageEntryCapacity: 4
+    _gateHoldingCapacity: 4
+  _circulation:
+  - _sourceGarageId: 1
+    _segmentIds:
+    - 201
+    - 202
+    - 203
+    - 204
+    - 205
+    - 206
+    - 207
+    - 208
+    - 209
+    - 210
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 1
+    - _nodeIndex: 3
+      _garageId: 2
+    - _nodeIndex: 6
+      _garageId: 3
+    - _nodeIndex: 8
+      _garageId: 4
+  - _sourceGarageId: 2
+    _segmentIds:
+    - 204
+    - 205
+    - 206
+    - 207
+    - 208
+    - 209
+    - 210
+    - 201
+    - 202
+    - 203
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 2
+    - _nodeIndex: 3
+      _garageId: 3
+    - _nodeIndex: 5
+      _garageId: 4
+    - _nodeIndex: 7
+      _garageId: 1
+  - _sourceGarageId: 3
+    _segmentIds:
+    - 207
+    - 208
+    - 209
+    - 210
+    - 201
+    - 202
+    - 203
+    - 204
+    - 205
+    - 206
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 3
+    - _nodeIndex: 2
+      _garageId: 4
+    - _nodeIndex: 4
+      _garageId: 1
+    - _nodeIndex: 7
+      _garageId: 2
+  - _sourceGarageId: 4
+    _segmentIds:
+    - 209
+    - 210
+    - 201
+    - 202
+    - 203
+    - 204
+    - 205
+    - 206
+    - 207
+    - 208
+    _encounters:
+    - _nodeIndex: 0
+      _garageId: 4
+    - _nodeIndex: 2
+      _garageId: 1
+    - _nodeIndex: 5
+      _garageId: 2
+    - _nodeIndex: 8
+      _garageId: 3
+  _winningTaps:
+  - _garageId: 3
+    _ticksAfterTap: 28
+  - _garageId: 2
+    _ticksAfterTap: 47
+  - _garageId: 4
+    _ticksAfterTap: 22
+  - _garageId: 1
+    _ticksAfterTap: 8
+  - _garageId: 2
+    _ticksAfterTap: 31
+  - _garageId: 3
+    _ticksAfterTap: 13
+  - _garageId: 3
+    _ticksAfterTap: 18
+  - _garageId: 3
+    _ticksAfterTap: 47
+  - _garageId: 4
+    _ticksAfterTap: 14
+  - _garageId: 4
+    _ticksAfterTap: 13
+  - _garageId: 1
+    _ticksAfterTap: 21
+  - _garageId: 1
+    _ticksAfterTap: 33
+  - _garageId: 4
+    _ticksAfterTap: 57
+  - _garageId: 2
+    _ticksAfterTap: 44
+  - _garageId: 2
+    _ticksAfterTap: 6
+  - _garageId: 1
+    _ticksAfterTap: 23
+  - _garageId: 2
+    _ticksAfterTap: 25
+  - _garageId: 1
+    _ticksAfterTap: 5
+  - _garageId: 2
+    _ticksAfterTap: 19
+  - _garageId: 4
+    _ticksAfterTap: 27
+  - _garageId: 4
+    _ticksAfterTap: 20
+  - _garageId: 2
+    _ticksAfterTap: 14
+  - _garageId: 1
+    _ticksAfterTap: 17
+  - _garageId: 2
+    _ticksAfterTap: 25
+  - _garageId: 1
+    _ticksAfterTap: 54
+  - _garageId: 1
+    _ticksAfterTap: 27
+  - _garageId: 1
+    _ticksAfterTap: 92
